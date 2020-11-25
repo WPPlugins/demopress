@@ -2,7 +2,7 @@
 Contributors: GDragoN
 Donate link: https://plugins.dev4press.com/demopress/
 Tags: dev4press, demo data, dummy data, dummy content, lorem ipsum, generator, builder, random
-Stable tag: 1.0
+Stable tag: 1.1
 Requires at least: 5.0
 Tested up to: 5.6
 Requires PHP: 7.0
@@ -37,9 +37,9 @@ https://www.youtube.com/watch?v=Eazmk93cO34
 * **HTML**: generate HTML content. Includes local 'LoremIpsum' and remote 'LorIpsum.net' builders. Local builder can build content with basic block editor blocks.
 * **Plain Text**: generate plain text content. Includes local 'LoremIpsum' and remote 'LorIpsum.net' builders.
 * **Name**: generate names. Includes local 'LoremIpsum', 'Randomizer', and 'RandomNames' builders.
-* **Title**: generate titles. Includes local 'LoremIpsum' and 'Randomizer' builders.
+* **Title**: generate titles. Includes local 'LoremIpsum', 'Randomizer', and 'Listed' builders.
 * **Term**: generate term names. Includes local 'LoremIpsum' and 'Randomizer' builders.
-* **Image**: generate or retrieve images. Includes local 'Placeholder' and remote 'Pexels.com' and 'Pixabay.com' builders (both require API keys to access).
+* **Image**: generate or retrieve images. Includes local 'Placeholder', and 'LocalStorage'; with remote 'Pexels.com' and 'Pixabay.com' builders (both require API keys to access).
 
 = Additional Tools =
 The plugin has tools to export and import plugin settings (not data, just settings). And, it has a tool to remove all the generated data, with options to choose data by type. When removing posts, it can also remove attached images.
@@ -67,12 +67,19 @@ To get help with the plugin, you can use WordPress.org support forums, or you ca
 Open the WordPress 'Settings' menu, there you will find 'DemoPress' panel.
 
 == Changelog ==
+= 1.1 (2020.11.25) =
+* New: title builder: Listed - get titles from predefined list of titles
+* New: image builder: LocalStorage - get images from predefined storage location
+* Edit: various improvements to the core generator classes
+* Fix: posts generator breaks when post type has no taxonomies
+* Fix: few minor issues with the builder run methods default value
+
 = 1.0 (2020.11.17) =
 * First official release
 
 == Upgrade Notice ==
-= 1.0 =
-First official release
+= 1.1 =
+New builders. Various improvements to generators. Few fixes.
 
 == Screenshots ==
 * Main generators panel
