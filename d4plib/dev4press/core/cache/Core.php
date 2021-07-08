@@ -1,31 +1,32 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Cache\Core
-Version: v3.3
+Name:    Dev4Press\v35\Core\Cache\Core
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Cache;
+namespace Dev4Press\v35\Core\Cache;
+
+use function Dev4Press\v35\Functions\object_cache;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -38,49 +39,39 @@ abstract class Core {
 		$this->clear();
 	}
 
-	public static function instance() {
-		static $instance = array();
+	abstract public static function instance();
 
-		$class = get_called_class();
-
-		if ( ! isset( $instance[ $class ] ) ) {
-			$instance[ $class ] = new $class();
-		}
-
-		return $instance[ $class ];
-	}
-
-	private function _key( $group, $key ) {
+	private function _key( $group, $key ) : string {
 		return $group . '::' . $key;
 	}
 
-	public function add( $group, $key, $data ) {
-		return d4p_object_cache()->add( $this->_key( $group, $key ), $data, $this->store );
+	public function add( $group, $key, $data ) : bool {
+		return object_cache()->add( $this->_key( $group, $key ), $data, $this->store );
 	}
 
-	public function set( $group, $key, $data ) {
-		return d4p_object_cache()->set( $this->_key( $group, $key ), $data, $this->store );
+	public function set( $group, $key, $data ) : bool {
+		return object_cache()->set( $this->_key( $group, $key ), $data, $this->store );
 	}
 
-	public function get( $group, $key, $default = false ) {
-		$obj = d4p_object_cache()->get( $this->_key( $group, $key ), $this->store );
+	public function get( $group, $key, $default = false ) : bool {
+		$obj = object_cache()->get( $this->_key( $group, $key ), $this->store );
 
 		return $obj === false ? $default : $obj;
 	}
 
-	public function delete( $group, $key ) {
-		return d4p_object_cache()->delete( $this->_key( $group, $key ), $this->store );
+	public function delete( $group, $key ) : bool {
+		return object_cache()->delete( $this->_key( $group, $key ), $this->store );
 	}
 
-	public function in( $group, $key ) {
-		return d4p_object_cache()->in( $this->_key( $group, $key ), $this->store );
+	public function in( $group, $key ) : bool {
+		return object_cache()->in( $this->_key( $group, $key ), $this->store );
 	}
 
 	public function clear() {
-		d4p_object_cache()->flush( $this->store );
+		object_cache()->flush( $this->store );
 	}
 
-	public function storage() {
-		return d4p_object_cache()->get_group( $this->store );
+	public function storage() : array {
+		return object_cache()->get_group( $this->store );
 	}
 }

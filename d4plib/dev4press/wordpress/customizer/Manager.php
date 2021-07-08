@@ -1,31 +1,30 @@
 <?php
 
 /*
-Name:    Dev4Press\WordPress\Customizer\Core
-Version: v3.3
+Name:    Dev4Press\v35\WordPress\Customizer\Core
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\WordPress\Customizer;
+namespace Dev4Press\v35\WordPress\Customizer;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -100,8 +99,8 @@ abstract class Manager {
 			$requirements[] = 'd4p-wp-color-picker-alpha';
 		}
 
-		wp_enqueue_style( 'd4p-customizer', $this->_file( 'css', 'customizer', true ), array( 'wp-color-picker' ), D4P_CORE_VERSION );
-		wp_enqueue_script( 'd4p-customizer', $this->_file( 'js', 'customizer', true ), $requirements, D4P_CORE_VERSION, true );
+		wp_enqueue_style( 'd4p-customizer', $this->_file( 'css', 'customizer' ), array( 'wp-color-picker' ), D4P_CORE_VERSION );
+		wp_enqueue_script( 'd4p-customizer', $this->_file( 'js', 'customizer' ), $requirements, D4P_CORE_VERSION, true );
 	}
 
 	public function register() {
@@ -112,7 +111,7 @@ abstract class Manager {
 	}
 
 	public function sanitize_checkbox( $input ) {
-		return $input ? true : false;
+		return (bool) $input;
 	}
 
 	public function sanitize_color( $input, $setting ) {
@@ -130,9 +129,9 @@ abstract class Manager {
 			$input = $setting->default;
 		}
 
-		$min  = isset( $atts['min'] ) ? $atts['min'] : $input;
-		$max  = isset( $atts['max'] ) ? $atts['max'] : $input;
-		$step = isset( $atts['step'] ) ? $atts['step'] : 1;
+		$min  = $atts['min'] ?? $input;
+		$max  = $atts['max'] ?? $input;
+		$step = $atts['step'] ?? 1;
 
 		$number = $step != 1 ? floor( $input / $step ) * $step : $input;
 

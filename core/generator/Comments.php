@@ -2,9 +2,10 @@
 
 namespace Dev4Press\Plugin\DemoPress\Generator;
 
-use Dev4Press\Core\Options\Element as EL;
-use Dev4Press\Core\Options\Type;
 use Dev4Press\Plugin\DemoPress\Base\Generator;
+use Dev4Press\v35\Core\Options\Element as EL;
+use Dev4Press\v35\Core\Options\Type;
+use function Dev4Press\v35\Functions\sanitize_ids_list;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -128,17 +129,17 @@ class Comments extends Generator {
 								'step'          => 5,
 								'max'           => 100
 							) ),
-							EL::i( $this->name, $_type . '-base-include', __( "Only listed posts", "demopress" ), __( "Comma separated list of post ID's.", "demopress" ), Type::TEXT, '' )->args( array(
+							EL::i( $this->name, $_type . '-base-include', __( "Only listed posts", "demopress" ), __( "Comma separated list of post ID's.", "demopress" ), Type::TEXT )->args( array(
 								'wrapper_class' => $this->el_wrapper_class( 'demopress-builders-method-' . $_type_for_switch, 'inc', true )
 							) ),
-							EL::i( $this->name, $_type . '-base-exclude', __( "All except listed posts", "demopress" ), __( "Comma separated list of post ID's.", "demopress" ), Type::TEXT, '' )->args( array(
+							EL::i( $this->name, $_type . '-base-exclude', __( "All except listed posts", "demopress" ), __( "Comma separated list of post ID's.", "demopress" ), Type::TEXT )->args( array(
 								'wrapper_class' => $this->el_wrapper_class( 'demopress-builders-method-' . $_type_for_switch, 'exc', true )
 							) )
 						)
 					);
 
 					$_settings = array(
-						EL::i( $this->name, $_type . '-builder-content', __( "Generate with", "demopress" ), '', Type::SELECT, '' )->data( 'array', demopress()->list_builders( 'text', $this->builders['content']['list'] ) )->args( array(
+						EL::i( $this->name, $_type . '-builder-content', __( "Generate with", "demopress" ), '', Type::SELECT )->data( 'array', demopress()->list_builders( 'text', $this->builders['content']['list'] ) )->args( array(
 							'data'          => array( 'switch' => 'demopress-builders-content-' . $_type_for_switch ),
 							'wrapper_class' => 'demopress-builder-switch'
 						) )
@@ -180,7 +181,7 @@ class Comments extends Generator {
 						);
 
 						$_settings = array(
-							EL::i( $this->name, $_type . '-builder-author', __( "Generate with", "demopress" ), '', Type::SELECT, '' )->data( 'array', demopress()->list_builders( 'name', $this->builders['author']['list'] ) )->args( array(
+							EL::i( $this->name, $_type . '-builder-author', __( "Generate with", "demopress" ), '', Type::SELECT )->data( 'array', demopress()->list_builders( 'name', $this->builders['author']['list'] ) )->args( array(
 								'data'          => array( 'switch' => 'demopress-builders-name' . $_type_for_switch ),
 								'wrapper_class' => 'demopress-builder-switch'
 							) )
@@ -272,12 +273,18 @@ class Comments extends Generator {
 				$date_start    = $_last_comment->comment_date;
 
 				if ( $this->get_from_base( $type, 'toplevel' ) < 100 ) {
-					$toplevel = ceil( $this->get_from_base( $type, 'toplevel' ) * ( $this->get_from_base( $type, 'count' ) / 100 ) );
+					$req_parent = $this->get_from_base( $type, 'toplevel' ) == 0;
 
-					if ( $toplevel >= $this->current_item() + 1 ) {
-						$parent                    = $this->_list_comments[ $post_id ][ array_rand( $this->_list_comments[ $post_id ] ) ];
+					if ( ! $req_parent ) {
+						$toplevel   = ceil( $this->get_from_base( $type, 'toplevel' ) * ( $this->get_from_base( $type, 'count' ) / 100 ) );
+						$req_parent = $toplevel >= $this->current_item() + 1;
+					}
+
+					if ( $req_parent ) {
+						$parent     = $this->_list_comments[ $post_id ][ array_rand( $this->_list_comments[ $post_id ] ) ];
+						$date_start = $parent->comment_date;
+
 						$comment['comment_parent'] = $parent->comment_ID;
-						$date_start                = $parent->comment_date;
 					}
 				}
 			}
@@ -349,10 +356,10 @@ class Comments extends Generator {
 
 			if ( $method == 'inc' ) {
 				$ids     = explode( ',', $this->get_from_base( $type, 'include' ) );
-				$include = d4p_clean_ids_list( $ids );
+				sanitize_ids_list( $ids );
 			} else if ( $method == 'exc' ) {
 				$ids     = explode( ',', $this->get_from_base( $type, 'exclude' ) );
-				$exclude = d4p_clean_ids_list( $ids );
+				$exclude = sanitize_ids_list( $ids );
 			}
 
 			$all = demopress_db()->get_posts_for_comments( $cpt, $include, $exclude );

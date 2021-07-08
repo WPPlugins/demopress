@@ -1,10 +1,13 @@
 <?php
 
+use function Dev4Press\v35\Functions\panel;
+use function Dev4Press\v35\Functions\sanitize_slug;
+
 $_message = '';
 $_color   = 'success';
 
 if ( isset( $_GET['message'] ) && $_GET['message'] != '' ) {
-	$msg_code = d4p_sanitize_slug( $_GET['message'] );
+	$msg_code = sanitize_slug( $_GET['message'] );
 
 	switch ( $msg_code ) {
 		case 'saved':
@@ -34,8 +37,8 @@ if ( isset( $_GET['message'] ) && $_GET['message'] != '' ) {
 			break;
 	}
 
-	$msg = d4p_panel()->a()->message_process( $msg_code, array( 'message' => $_message, 'color' => $_color ) );
-	$msg = apply_filters( d4p_panel()->a()->h( 'admin_panel_message' ), $msg );
+	$msg = panel()->a()->message_process( $msg_code, array( 'message' => $_message, 'color' => $_color ) );
+	$msg = apply_filters( panel()->a()->h( 'admin_panel_message' ), $msg );
 
 	$_message = $msg['message'];
 	$_color   = $msg['color'];

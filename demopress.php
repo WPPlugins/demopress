@@ -7,15 +7,15 @@ Description:       Easy to use plugin for generating demo content for newly crea
 Author:            Milan Petrovic
 Author URI:        https://www.dev4press.com/
 Text Domain:       demopress
-Version:           1.1
-Requires at least: 5.0
-Tested up to:      5.6
+Version:           1.2
+Requires at least: 5.1
+Tested up to:      5.8
 Requires PHP:      7.0
 License:           GPLv3 or later
 License URI:       https://www.gnu.org/licenses/gpl-3.0.html
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: milan@gdragon.info)
+Copyright 2008 - 2021 Milan Petrovic (email: milan@gdragon.info)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by

@@ -1,33 +1,33 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Plugins\Information
-Version: v3.3
+Name:    Dev4Press\v35\Core\Plugins\Information
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Plugins;
+namespace Dev4Press\v35\Core\Plugins;
 
-use Dev4Press\API\Store;
+use Dev4Press\v35\API\Store;
+use function Dev4Press\v35\Functions\WP\is_classicpress;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -48,11 +48,11 @@ abstract class Information {
 	public $author_name = 'Milan Petrovic';
 	public $author_url = 'https://www.dev4press.com/';
 
-	public $php = '5.6';
-	public $mysql = '5.5';
+	public $php = '7.0';
+	public $mysql = '5.1';
 
 	public $cms = array(
-		'wordpress'    => '4.9',
+		'wordpress'    => '5.1',
 		'classicpress' => '1.0'
 	);
 
@@ -70,50 +70,39 @@ abstract class Information {
 	function __construct() {
 	}
 
-	public function to_array() {
+	public function to_array() : array {
 		return (array) $this;
 	}
 
-	/** @return Information */
-	public static function instance() {
-		static $instance = array();
+	abstract public static function instance();
 
-		$class = get_called_class();
-
-		if ( ! isset( $instance[ $class ] ) ) {
-			$instance[ $class ] = new $class();
-		}
-
-		return $instance[ $class ];
-	}
-
-	public function name() {
+	public function name() : string {
 		return Store::instance()->name( $this->code );
 	}
 
-	public function description() {
+	public function description() : string {
 		return Store::instance()->description( $this->code );
 	}
 
-	public function punchline() {
+	public function punchline() : string {
 		return Store::instance()->punchline( $this->code );
 	}
 
-	public function color() {
+	public function color() : string {
 		return Store::instance()->color( $this->code );
 	}
 
-	public function url() {
+	public function url() : string {
 		return Store::instance()->url( $this->code );
 	}
 
-	public function system_requirements() {
+	public function system_requirements() : array {
 		$list = array(
 			'PHP'   => $this->php,
 			'MySQL' => $this->mysql
 		);
 
-		if ( d4p_is_classicpress() ) {
+		if ( is_classicpress() ) {
 			$list['ClassicPress'] = $this->cms['classicpress'];
 		} else {
 			$list['WordPress'] = $this->cms['wordpress'];
@@ -142,7 +131,7 @@ abstract class Information {
 		return false;
 	}
 
-	public function version_full() {
+	public function version_full() : string {
 		$version = $this->version;
 
 		if ( $this->status != 'stable' ) {

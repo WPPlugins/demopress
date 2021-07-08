@@ -2,9 +2,9 @@
 
 namespace Dev4Press\Plugin\DemoPress\Data\Image;
 
-use Dev4Press\Core\Options\Element as EL;
-use Dev4Press\Core\Options\Type;
 use Dev4Press\Plugin\DemoPress\Library\Pexels;
+use Dev4Press\v35\Core\Options\Element as EL;
+use Dev4Press\v35\Core\Options\Type;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -34,7 +34,7 @@ class PexelsCom extends Base {
 	 */
 	public function run( $settings = array(), $generator = null ) {
 		$args = array(
-			'query'  => isset( $settings['query'] ) ? $settings['query'] : '',
+			'query'  => $settings['query'] ?? '',
 			'width'  => 1280,
 			'height' => 720
 		);

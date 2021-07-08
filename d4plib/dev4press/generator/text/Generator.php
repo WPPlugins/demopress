@@ -1,35 +1,34 @@
 <?php
 
 /*
-Name:    Dev4Press\Generator\Text\Generator
-Version: v3.3
+Name:    Dev4Press\v35\Generator\Text\Generator
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Notice ==
-Based on the LoremImpsum script by Josh Sherman
+Based on the LoremIpsum script by Josh Sherman
 https://github.com/joshtronic/php-loremipsum
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Generator\Text;
+namespace Dev4Press\v35\Generator\Text;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -97,10 +96,10 @@ abstract class Generator {
 		$items = array();
 
 		for ( $i = 0; $i < $paragraphs; $i ++ ) {
-			$p = $this->paragraph( false );
+			$p = $this->paragraph();
 
 			if ( in_array( 'decorate', $settings ) ) {
-				$p = $this->random_tagify( $p, 'strong' );
+				$p = $this->random_tagify( $p );
 				$p = $this->random_tagify( $p, 'i' );
 			}
 
@@ -150,8 +149,8 @@ abstract class Generator {
 
 			$list[] = '<dl>';
 			for ( $i = 0; $i < $max; $i ++ ) {
-				$list[] = '<dt>' . ucfirst( $this->words( 2, false, false ) ) . '</dt>';
-				$list[] = $this->sentences( 1, array( 'dd' ), false );
+				$list[] = '<dt>' . ucfirst( $this->words( 2 ) ) . '</dt>';
+				$list[] = $this->sentences( 1, array( 'dd' ) );
 			}
 			$list[] = '</dl>';
 
@@ -165,7 +164,7 @@ abstract class Generator {
 
 			$list[] = '<ul>';
 			for ( $i = 0; $i < $max; $i ++ ) {
-				$list[] = $this->sentences( 1, array( 'li' ), false );
+				$list[] = $this->sentences( 1, array( 'li' ) );
 			}
 			$list[] = '</ul>';
 
@@ -183,7 +182,7 @@ abstract class Generator {
 
 			$list[] = '<ol>';
 			for ( $i = 0; $i < $max; $i ++ ) {
-				$list[] = $this->sentences( 1, array( 'li' ), false );
+				$list[] = $this->sentences( 1, array( 'li' ) );
 			}
 			$list[] = '</ol>';
 

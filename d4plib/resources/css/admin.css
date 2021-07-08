@@ -422,6 +422,11 @@
   margin: 0 0 15px;
   font-size: 1.15em;
 }
+.d4p-wrap.d4p-panel-dashboard .d4p-content .d4p-group.d4p-dashboard-card .d4p-group-inner hr {
+  margin: 15px 0;
+  border: 0;
+  border-top: 1px solid #ddd;
+}
 .d4p-wrap.d4p-panel-dashboard .d4p-content .d4p-group.d4p-dashboard-card .d4p-group-inner ul {
   list-style: none;
   margin: 0;
@@ -602,8 +607,8 @@
   height: 92px;
 }
 #dev4press-recommend .dev4press-plugin-thumb i {
-  font-size: 96px;
-  width: 96px;
+  font-size: 90px;
+  width: 116px;
   height: 96px;
   display: block;
 }

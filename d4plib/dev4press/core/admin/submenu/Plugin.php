@@ -1,8 +1,9 @@
 <?php
 
-namespace Dev4Press\Core\Admin\Submenu;
+namespace Dev4Press\v35\Core\Admin\Submenu;
 
-use Dev4Press\Core\Admin\Plugin as BasePlugin;
+use Dev4Press\v35\Core\Admin\Plugin as BasePlugin;
+use function Dev4Press\v35\Functions\sanitize_slug;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -13,11 +14,11 @@ abstract class Plugin extends BasePlugin {
 
 	protected $menu = 'options-general.php';
 
-	public function main_url() {
+	public function main_url() : string {
 		return self_admin_url( $this->menu . '?page=' . $this->plugin );
 	}
 
-	public function current_url( $with_subpanel = true ) {
+	public function current_url( $with_subpanel = true ) : string {
 		$url = $this->main_url();
 
 		if ( $this->panel !== false && $this->panel != '' ) {
@@ -31,7 +32,7 @@ abstract class Plugin extends BasePlugin {
 		return $url;
 	}
 
-	public function panel_url( $panel = 'dashboard', $subpanel = '' ) {
+	public function panel_url( $panel = 'dashboard', $subpanel = '' ) : string {
 		$url = $this->main_url();
 
 		$url .= '&panel=' . $panel;
@@ -59,13 +60,13 @@ abstract class Plugin extends BasePlugin {
 
 		if ( $this->page ) {
 			if ( isset( $_GET['panel'] ) && ! empty( $_GET['panel'] ) ) {
-				$this->panel = d4p_sanitize_slug( $_GET['panel'] );
+				$this->panel = sanitize_slug( $_GET['panel'] );
 			} else {
 				$this->panel = 'dashboard';
 			}
 
 			if ( isset( $_GET['subpanel'] ) && ! empty( $_GET['subpanel'] ) ) {
-				$this->subpanel = d4p_sanitize_slug( $_GET['subpanel'] );
+				$this->subpanel = sanitize_slug( $_GET['subpanel'] );
 			}
 
 			$this->screen_setup();

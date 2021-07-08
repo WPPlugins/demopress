@@ -1,6 +1,30 @@
 <?php
 
-namespace Dev4Press\Core\UI;
+/*
+Name:    Dev4Press\v35\Core\UI\Icons
+Version: v3.5
+Author:  Milan Petrovic
+Email:   support@dev4press.com
+Website: https://www.dev4press.com/
+
+== Copyright ==
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <http://www.gnu.org/licenses/>
+*/
+
+namespace Dev4Press\v35\Core\UI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -12,32 +36,15 @@ class Icons {
 	protected $prefix_control = 'd4p-icon-';
 
 	protected $icons = array(
-		'addon-icon-amazon-s3-storage-addon',
-		'addon-icon-analytics-addon',
-		'addon-icon-aws-ses-addon',
-		'addon-icon-book-rich-snippet-addon',
-		'addon-icon-christmas-pack-addon',
-		'addon-icon-code-builder-addon',
-		'addon-icon-comment-form-addon',
-		'addon-icon-dropbox-storage-addon',
-		'addon-icon-emojione-pack-addon',
-		'addon-icon-gmail-addon',
-		'addon-icon-halloween-pack-addon',
-		'addon-icon-integration-addon-edd',
-		'addon-icon-integration-addon-wc',
-		'addon-icon-mailgun-addon',
-		'addon-icon-mailjet-addon',
-		'addon-icon-multi-ratings-addon',
-		'addon-icon-mycred-integration-addon',
-		'addon-icon-mycred-simple-integration-addon',
-		'addon-icon-recipe-rich-snippet-addon',
-		'addon-icon-sendinblue-addon',
-		'addon-icon-user-reviews-addon',
-		'brand-facebook-square',
+		'addon-gd-knowledge-base',
+		'addon-gd-mail-queue',
+		'addon-gd-press-tools',
+		'addon-gd-rating-system',
+		'brand-facebook',
 		'brand-instagram',
-		'brand-twitter-square',
+		'brand-twitter',
 		'brand-wordpress',
-		'brand-youtube-square',
+		'brand-youtube',
 		'club-icon-gd-bbpress-club',
 		'club-icon-bbpress',
 		'club-icon-gd-dev4press-plugins',
@@ -56,47 +63,48 @@ class Icons {
 		'logo-bbpress',
 		'logo-buddypress',
 		'logo-dev4press-light',
-		'logo-dev4press',
 		'logo-jquery',
-		'logo-php-light',
 		'logo-php',
+		'logo-php-light',
 		'logo-woo',
-		'logo-xscape2',
-		'plugin-icon-dev4press-updater',
-		'plugin-icon-gd-bbpress-attachments',
-		'plugin-icon-gd-bbpress-toolbox',
-		'plugin-icon-gd-bbpress-tools',
-		'plugin-icon-gd-clever-widgets',
-		'plugin-icon-gd-content-tools',
-		'plugin-icon-gd-crumbs-navigator',
-		'plugin-icon-gd-forum-manager',
-		'plugin-icon-gd-forum-manager-for-bbpress',
-		'plugin-icon-gd-forum-notices',
-		'plugin-icon-gd-forum-notices-for-bbpress',
-		'plugin-icon-gd-knowledge-base',
-		'plugin-icon-gd-mail-queue',
-		'plugin-icon-gd-members-directory',
-		'plugin-icon-gd-members-directory-for-bbpress',
-		'plugin-icon-gd-pages-navigator',
-		'plugin-icon-gd-power-search',
-		'plugin-icon-gd-power-search-for-bbpress-lite',
-		'plugin-icon-gd-power-search-for-bbpress',
-		'plugin-icon-gd-press-tools',
-		'plugin-icon-gd-quantum-theme',
-		'plugin-icon-gd-quantum-theme-for-bbpress',
-		'plugin-icon-gd-rating-system',
-		'plugin-icon-gd-rating-system-lite',
-		'plugin-icon-gd-security-headers',
-		'plugin-icon-gd-security-toolbox',
-		'plugin-icon-gd-seo-toolbox',
-		'plugin-icon-gd-swift-navigator',
-		'plugin-icon-gd-topic-polls',
-		'plugin-icon-gd-topic-polls-lite',
-		'plugin-icon-gd-topic-polls-for-bbpress',
-		'plugin-icon-gd-topic-prefix',
-		'plugin-icon-gd-topic-prefix-for-bbpress',
-		'plugin-icon-gd-webfonts-toolbox',
-		'plugin-icon-gd-webfonts-toolbox-lite',
+		'plugin-breadcrumbspress',
+		'plugin-gd-crumbs-navigator',
+		'plugin-debugpress',
+		'plugin-demopress',
+		'plugin-dev4press-updater',
+		'logo-dev4press',
+		'plugin-gd-bbpress-attachments',
+		'plugin-gd-bbpress-toolbox',
+		'plugin-gd-bbpress-tools',
+		'plugin-gd-clever-widgets',
+		'plugin-gd-content-tools',
+		'plugin-gd-forum-manager',
+		'plugin-gd-forum-manager-for-bbpress',
+		'plugin-gd-forum-notices',
+		'plugin-gd-forum-notices-for-bbpress',
+		'plugin-gd-knowledge-base',
+		'plugin-gd-mail-queue',
+		'plugin-gd-members-directory',
+		'plugin-gd-members-directory-for-bbpress',
+		'plugin-gd-pages-navigator',
+		'plugin-gd-power-search',
+		'plugin-gd-power-search-for-bbpress-lite',
+		'plugin-gd-power-search-for-bbpress',
+		'plugin-gd-press-tools',
+		'plugin-gd-quantum-theme',
+		'plugin-gd-quantum-theme-for-bbpress',
+		'plugin-gd-rating-system',
+		'plugin-gd-rating-system-lite',
+		'plugin-gd-security-headers',
+		'plugin-gd-security-toolbox',
+		'plugin-gd-seo-toolbox',
+		'plugin-gd-swift-navigator',
+		'plugin-gd-topic-polls',
+		'plugin-gd-topic-polls-lite',
+		'plugin-gd-topic-polls-for-bbpress',
+		'plugin-gd-topic-prefix',
+		'plugin-gd-topic-prefix-for-bbpress',
+		'plugin-gd-webfonts-toolbox',
 		'ui-alarm',
 		'ui-archive',
 		'ui-arrows-v',
@@ -132,6 +140,8 @@ class Icons {
 		'ui-cog',
 		'ui-cogs',
 		'ui-comment-dots',
+		'ui-comment',
+		'ui-comments',
 		'ui-database',
 		'ui-desktop',
 		'ui-download',
@@ -160,7 +170,10 @@ class Icons {
 		'ui-paint-brush',
 		'ui-palette',
 		'ui-paper-plane',
+		'ui-paste',
+		'ui-pause',
 		'ui-photo',
+		'ui-play',
 		'ui-plug-regular',
 		'ui-plug',
 		'ui-plus-square',
@@ -175,6 +188,7 @@ class Icons {
 		'ui-rocket',
 		'ui-search',
 		'ui-server',
+		'ui-share',
 		'ui-shield-check',
 		'ui-shopping-bag',
 		'ui-shopping-cart',
@@ -186,6 +200,7 @@ class Icons {
 		'ui-spinner',
 		'ui-square',
 		'ui-star',
+		'ui-sun',
 		'ui-sync',
 		'ui-tag',
 		'ui-tags',

@@ -1,31 +1,33 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Plugins\DB
-Version: v3.3
+Name:    Dev4Press\v35\Core\Plugins\DB
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Plugins;
+namespace Dev4Press\v35\Core\Plugins;
+
+use wpdb;
+use function Dev4Press\v35\Functions\sanitize_ids_list;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,30 +42,21 @@ abstract class DBLite {
 	public function init() {
 	}
 
-	/** @return DBLite */
-	public static function instance() {
-		static $instance = array();
-
-		$class = get_called_class();
-
-		if ( ! isset( $instance[ $class ] ) ) {
-			$instance[ $class ] = new $class();
-		}
-
-		return $instance[ $class ];
-	}
+	abstract public static function instance();
 
 	public function __get( $name ) {
 		if ( isset( $this->wpdb()->$name ) ) {
 			return $this->wpdb()->$name;
 		}
+
+		return false;
 	}
 
-	public function clean_ids_list( $ids ) {
-		return d4p_clean_ids_list( $ids );
+	public function clean_ids_list( $ids ) : array {
+		return sanitize_ids_list( $ids );
 	}
 
-	public function build_query( $sql, $calc_found_rows = true ) {
+	public function build_query( $sql, $calc_found_rows = true ) : string {
 		$defaults = array(
 			'select' => array(),
 			'from'   => array(),
@@ -231,27 +224,37 @@ abstract class DBLite {
 		return $new;
 	}
 
-	public function mysqli() {
-		return isset( $this->wpdb()->use_mysqli ) ? $this->wpdb()->use_mysqli : false;
+	public function mysqli() : bool {
+		$use_mysqli = false;
+
+		if ( function_exists( 'mysqli_connect' ) ) {
+			$use_mysqli = true;
+
+			if ( defined( 'WP_USE_EXT_MYSQL' ) ) {
+				$use_mysqli = ! WP_USE_EXT_MYSQL;
+			}
+		}
+
+		return $use_mysqli;
 	}
 
-	public function prefix() {
+	public function prefix() : string {
 		return $this->wpdb()->prefix;
 	}
 
-	public function base_prefix() {
+	public function base_prefix() : string {
 		return $this->wpdb()->base_prefix;
 	}
 
-	public function rows_affected() {
+	public function rows_affected() : int {
 		return $this->wpdb()->rows_affected;
 	}
 
-	public function blog_id() {
+	public function blog_id() : int {
 		return $this->wpdb()->blogid;
 	}
 
-	public function get_insert_id() {
+	public function get_insert_id() : int {
 		return $this->wpdb()->insert_id;
 	}
 
@@ -259,7 +262,7 @@ abstract class DBLite {
 		return $this->get_var( 'SELECT FOUND_ROWS()' );
 	}
 
-	public function save_queries() {
+	public function save_queries() : bool {
 		return defined( 'SAVEQUERIES' ) && SAVEQUERIES;
 	}
 
@@ -273,7 +276,7 @@ abstract class DBLite {
 		return $offset === false ? 0 : $offset;
 	}
 
-	public function get_offset_string() {
+	public function get_offset_string() : string {
 		$offset = $this->gmt_offset();
 
 		$hours   = intval( $offset );
@@ -282,7 +285,7 @@ abstract class DBLite {
 		return sprintf( '%+03d:%02d', $hours, $minutes );
 	}
 
-	public function enable_save_queries() {
+	public function enable_save_queries() : bool {
 		if ( ! defined( 'SAVEQUERIES' ) ) {
 			define( 'SAVEQUERIES', true );
 
@@ -329,9 +332,12 @@ abstract class DBLite {
 		return current_time( 'mysql', $gmt );
 	}
 
-	/** @return \wpdb *@global \wpdb $wpdb
+	/**
+	 * @return wpdb
+	 *
+	 * @global wpdb $wpdb
 	 */
-	public function wpdb() {
+	public function wpdb() : wpdb {
 		global $wpdb;
 
 		return $wpdb;

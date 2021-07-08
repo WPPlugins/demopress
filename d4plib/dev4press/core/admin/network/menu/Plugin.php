@@ -1,9 +1,10 @@
 <?php
 
-namespace Dev4Press\Core\Admin\Network\Menu;
+namespace Dev4Press\v35\Core\Admin\Network\Menu;
 
-use Dev4Press\Core\Admin\Menu\Plugin as BasePlugin;
-use Dev4Press\Core\UI\Enqueue;
+use Dev4Press\v35\Core\Admin\Menu\Plugin as BasePlugin;
+use Dev4Press\v35\Core\UI\Enqueue;
+use function Dev4Press\v35\Functions\sanitize_slug;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -17,7 +18,7 @@ abstract class Plugin extends BasePlugin {
 			$this->is_multisite = true;
 		}
 
-		$this->consturctor();
+		$this->constructor();
 
 		if ( $this->is_multisite ) {
 			add_filter( 'network_admin_plugin_action_links', array( $this, 'plugin_actions' ), 10, 2 );
@@ -31,11 +32,11 @@ abstract class Plugin extends BasePlugin {
 		add_action( 'after_setup_theme', array( $this, 'after_setup_theme' ), 20 );
 	}
 
-	public function main_url() {
+	public function main_url() : string {
 		return network_admin_url( 'admin.php?page=' . $this->plugin . '-dashboard' );
 	}
 
-	public function current_url( $with_subpanel = true ) {
+	public function current_url( $with_subpanel = true ) : string {
 		$page = 'admin.php?page=' . $this->plugin . '-' . $this->panel;
 
 		if ( $with_subpanel && isset( $this->subpanel ) && $this->subpanel !== false && $this->subpanel != '' ) {
@@ -47,7 +48,6 @@ abstract class Plugin extends BasePlugin {
 
 	public function plugins_loaded() {
 		$this->is_debug = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG;
-		$this->is_rtl   = is_rtl();
 
 		$this->enqueue = Enqueue::instance( $this->url . 'd4plib/', $this );
 
@@ -96,7 +96,7 @@ abstract class Plugin extends BasePlugin {
 						$this->panel = $panel;
 
 						if ( isset( $_GET['subpanel'] ) && ! empty( $_GET['subpanel'] ) ) {
-							$this->subpanel = d4p_sanitize_slug( $_GET['subpanel'] );
+							$this->subpanel = sanitize_slug( $_GET['subpanel'] );
 						}
 
 						$this->screen_setup();

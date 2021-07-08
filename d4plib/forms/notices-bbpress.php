@@ -1,15 +1,19 @@
 <?php
 
+use function Dev4Press\v35\Functions\panel;
+use function Dev4Press\v35\Functions\WP\is_plugin_active;
+use function Dev4Press\v35\Functions\url_campaign_tracking;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$_dismiss_url = d4p_panel()->a()->current_url( false ) . '&' . d4p_panel()->a()->v() . '=getback&action=';
-$_utm_medium  = 'plugin-' . d4p_panel()->a()->plugin;
+$_dismiss_url = panel()->a()->current_url( false ) . '&' . panel()->a()->v() . '=getback&action=';
+$_utm_medium  = 'plugin-' . panel()->a()->plugin;
 
-if ( ! d4p_has_plugin( 'gd-power-search-for-bbpress' ) && d4p_panel()->a()->settings()->get( 'notice_gdpos_hide', 'core' ) === false ) {
+if ( ! is_plugin_active( 'gd-power-search-for-bbpress/gd-power-search-for-bbpress.php' ) && panel()->a()->settings()->get( 'notice_gdpos_hide', 'core' ) === false ) {
 	$url = 'https://plugins.dev4press.com/gd-power-search-for-bbpress/';
-	$url = d4p_url_campaign_tracking( $url, 'front-panel', $_utm_medium );
+	$url = url_campaign_tracking( $url, 'front-panel', $_utm_medium );
 
 	?>
 
@@ -21,9 +25,9 @@ if ( ! d4p_has_plugin( 'gd-power-search-for-bbpress' ) && d4p_panel()->a()->sett
     </div>
 
 	<?php
-} else if ( ! d4p_has_plugin( 'gd-bbpress-toolbox' ) && d4p_panel()->a()->settings()->get( 'notice_gdbbx_hide', 'core' ) === false ) {
+} else if ( ! is_plugin_active( 'gd-bbpress-toolbox/gd-bbpress-toolbox.php' ) && panel()->a()->settings()->get( 'notice_gdbbx_hide', 'core' ) === false ) {
 	$url = 'https://plugins.dev4press.com/gd-bbpress-toolbox/';
-	$url = d4p_url_campaign_tracking( $url, 'front-panel', $_utm_medium );
+	$url = url_campaign_tracking( $url, 'front-panel', $_utm_medium );
 
 	?>
 
@@ -36,9 +40,9 @@ if ( ! d4p_has_plugin( 'gd-power-search-for-bbpress' ) && d4p_panel()->a()->sett
 
 	<?php
 
-} else if ( ! d4p_has_plugin( 'gd-topic-prefix' ) && d4p_panel()->a()->settings()->get( 'notice_gdtox_hide', 'core' ) === false ) {
+} else if ( ! is_plugin_active( 'gd-topic-prefix/gd-topic-prefix.php' ) && panel()->a()->settings()->get( 'notice_gdtox_hide', 'core' ) === false ) {
 	$url = 'https://plugins.dev4press.com/gd-topic-prefix/';
-	$url = d4p_url_campaign_tracking( $url, 'front-panel', $_utm_medium );
+	$url = url_campaign_tracking( $url, 'front-panel', $_utm_medium );
 
 	?>
 
@@ -50,9 +54,9 @@ if ( ! d4p_has_plugin( 'gd-power-search-for-bbpress' ) && d4p_panel()->a()->sett
     </div>
 
 	<?php
-} else if ( ! d4p_has_plugin( 'gd-forum-notices-for-bbpress' ) && d4p_panel()->a()->settings()->get( 'notice_gdfon_hide', 'core' ) === false ) {
+} else if ( ! is_plugin_active( 'gd-forum-notices-for-bbpress/gd-forum-notices-for-bbpress.php' ) && panel()->a()->settings()->get( 'notice_gdfon_hide', 'core' ) === false ) {
 	$url = 'https://plugins.dev4press.com/gd-forum-notices-for-bbpress/';
-	$url = d4p_url_campaign_tracking( $url, 'front-panel', $_utm_medium );
+	$url = url_campaign_tracking( $url, 'front-panel', $_utm_medium );
 
 	?>
 
@@ -64,9 +68,9 @@ if ( ! d4p_has_plugin( 'gd-power-search-for-bbpress' ) && d4p_panel()->a()->sett
     </div>
 
 	<?php
-} else if ( ! d4p_has_plugin( 'gd-topic-polls' ) && d4p_panel()->a()->settings()->get( 'notice_gdpol_hide', 'core' ) === false ) {
+} else if ( ! is_plugin_active( 'gd-topic-polls/gd-topic-polls.php' ) && panel()->a()->settings()->get( 'notice_gdpol_hide', 'core' ) === false ) {
 	$url = 'https://plugins.dev4press.com/gd-topic-polls/';
-	$url = d4p_url_campaign_tracking( $url, 'front-panel', $_utm_medium );
+	$url = url_campaign_tracking( $url, 'front-panel', $_utm_medium );
 
 	?>
 
@@ -78,9 +82,9 @@ if ( ! d4p_has_plugin( 'gd-power-search-for-bbpress' ) && d4p_panel()->a()->sett
     </div>
 
 	<?php
-} else if ( ! d4p_has_plugin( 'gd-quantum-theme-for-bbpress' ) && d4p_panel()->a()->settings()->get( 'notice_gdqnt_hide', 'core' ) === false ) {
+} else if ( ! is_plugin_active( 'gd-quantum-theme-for-bbpress/gd-quantum-theme-for-bbpress.php' ) && panel()->a()->settings()->get( 'notice_gdqnt_hide', 'core' ) === false ) {
 	$url = 'https://plugins.dev4press.com/gd-quantum-theme-for-bbpress/';
-	$url = d4p_url_campaign_tracking( $url, 'front-panel', $_utm_medium );
+	$url = url_campaign_tracking( $url, 'front-panel', $_utm_medium );
 
 	?>
 
@@ -93,9 +97,9 @@ if ( ! d4p_has_plugin( 'gd-power-search-for-bbpress' ) && d4p_panel()->a()->sett
 
 	<?php
 
-} else if ( ! d4p_has_plugin( 'gd-members-directory-for-bbpress' ) && d4p_panel()->a()->settings()->get( 'notice_gdmed_hide', 'core' ) === false ) {
+} else if ( ! is_plugin_active( 'gd-members-directory-for-bbpress/gd-members-directory-for-bbpress.php' ) && panel()->a()->settings()->get( 'notice_gdmed_hide', 'core' ) === false ) {
 	$url = 'https://plugins.dev4press.com/gd-members-directory-for-bbpress/';
-	$url = d4p_url_campaign_tracking( $url, 'front-panel', $_utm_medium );
+	$url = url_campaign_tracking( $url, 'front-panel', $_utm_medium );
 
 	?>
 

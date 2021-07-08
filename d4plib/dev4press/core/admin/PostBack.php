@@ -1,48 +1,45 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Admin\PostBack
-Version: v3.3
+Name:    Dev4Press\v35\Core\Admin\PostBack
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Admin;
+namespace Dev4Press\v35\Core\Admin;
 
-use Dev4Press\Core\Options\Process;
+use Dev4Press\v35\Core\Options\Process;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 abstract class PostBack {
-	/** @var \Dev4Press\Core\Admin\Plugin|\Dev4Press\Core\Admin\Menu\Plugin|\Dev4Press\Core\Admin\Submenu\Plugin */
-	private $admin;
-
-	private $page;
+	protected $admin;
+	protected $page;
 
 	public function __construct( $admin ) {
 		$this->admin = $admin;
 
-		$this->page = isset( $_POST['option_page'] ) ? $_POST['option_page'] : false;
+		$this->page = $_POST['option_page'] ?? false;
 
 		if ( $this->page !== false ) {
 			$this->process();
@@ -57,7 +54,7 @@ abstract class PostBack {
 		return $this->page;
 	}
 
-	protected function get_page_name( $name ) {
+	protected function get_page_name( $name ) : string {
 		return $this->a()->plugin . '-' . $name;
 	}
 

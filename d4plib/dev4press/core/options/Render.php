@@ -1,33 +1,36 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Options\Render
-Version: v3.3
+Name:    Dev4Press\v35\Core\Options\Render
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Options;
+namespace Dev4Press\v35\Core\Options;
 
-use Dev4Press\Core\UI\Walker\CheckboxRadio;
+use Dev4Press\v35\Core\UI\Elements;
+use Dev4Press\v35\Core\UI\Walker\CheckboxRadio;
+use function Dev4Press\v35\Functions\is_associative_array;
+use function Dev4Press\v35\Functions\list_css_size_units;
+use function Dev4Press\v35\Functions\sanitize_slug;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,8 +49,8 @@ class Render {
 		$this->prefix = $prefix;
 	}
 
-	/** @return \Dev4Press\Core\Options\Render */
-	public static function instance( $base = 'd4pvalue', $prefix = 'd4p' ) {
+	/** @return Render */
+	public static function instance( $base = 'd4pvalue', $prefix = 'd4p' ) : Render {
 		static $render = array();
 
 		if ( ! isset( $render[ $base ] ) ) {
@@ -57,7 +60,7 @@ class Render {
 		return $render[ $base ];
 	}
 
-	public function prepare( $panel, $groups ) {
+	public function prepare( $panel, $groups ) : Render {
 		$this->panel  = $panel;
 		$this->groups = $groups;
 
@@ -75,7 +78,7 @@ class Render {
 				echo '<h3><span>' . $obj['label'] . '</span></h3>';
 				echo '</div>';
 			} else {
-				$args = isset( $obj['args'] ) ? $obj['args'] : array();
+				$args = $obj['args'] ?? array();
 
 				$classes = array( 'd4p-group', 'd4p-group-' . $group );
 
@@ -91,7 +94,7 @@ class Render {
 				$kb = isset( $obj['kb'] ) ? str_replace( '%url%', $obj['kb']['url'], $this->kb ) : '';
 
 				if ( $kb != '' ) {
-					$type = isset( $obj['kb']['type'] ) ? $obj['kb']['type'] : 'article';
+					$type = $obj['kb']['type'] ?? 'article';
 					$kb   = str_replace( '%type%', $type, $kb );
 
 					$kb = '<a class="d4p-kb-group" href="' . $kb . '" target="_blank" rel="noopener">' . $obj['kb']['label'] . '</a>';
@@ -141,6 +144,19 @@ class Render {
 			$class .= ' ' . $section['class'];
 		}
 
+		if ( isset( $section['switch'] ) && ! empty( $section['switch'] ) ) {
+			$_switch = $section['switch'];
+
+			if ( $_switch['role'] == 'value' ) {
+				$class .= ' d4p-switch-section-' . $_switch['name'];
+				$class .= ' d4p-switch-section-value-' . $_switch['value'];
+
+				if ( $_switch['value'] != $_switch['ref'] ) {
+					$class .= ' d4p-switch-section-is-hidden';
+				}
+			}
+		}
+
 		echo '<div class="' . $class . '">';
 
 		if ( ! empty( $section['label'] ) ) {
@@ -176,10 +192,29 @@ class Render {
 			$wrapper_class .= ' ' . $setting->args['wrapper_class'];
 		}
 
+		$data  = array();
 		$class = 'd4p-setting-wrapper d4p-setting-' . $setting->input;
 
 		if ( isset( $setting->args['class'] ) && ! empty( $setting->args['class'] ) ) {
-			$class .= ' ' . $setting->args['class'];
+			$wrapper_class .= ' ' . $setting->args['class'];
+		}
+
+		if ( isset( $setting->switch ) && ! empty( $setting->switch ) ) {
+			if ( $setting->switch['role'] == 'control' ) {
+				$wrapper_class .= ' d4p-switch-control-option';
+				$data[]        = 'data-switch="' . $setting->switch['name'] . '"';
+				$data[]        = 'data-switch-type="' . $setting->switch['type'] . '"';
+			}
+
+			$wrapper_class .= ' d4p-switch-' . $setting->switch['role'] . '-' . $setting->switch['name'];
+
+			if ( $setting->switch['type'] == 'option' && $setting->switch['role'] == 'value' ) {
+				$wrapper_class .= ' d4p-switch-option-value-' . $setting->switch['value'];
+
+				if ( $setting->switch['value'] != $setting->switch['ref'] ) {
+					$wrapper_class .= ' d4p-switch-option-is-hidden';
+				}
+			}
 		}
 
 		if ( $setting->input == 'hidden' ) {
@@ -189,8 +224,6 @@ class Render {
 
 			do_action( 'd4p_settings_group_hidden_bottom', $setting, $group );
 		} else {
-			$data = array();
-
 			if ( isset( $setting->args['data'] ) && is_array( $setting->args['data'] ) && ! empty( $setting->args['data'] ) ) {
 				foreach ( $setting->args['data'] as $key => $value ) {
 					$data[] = 'data-' . $key . '="' . $value . '"';
@@ -399,7 +432,7 @@ class Render {
 		}
 
 		$value       = is_null( $value ) || $value === true ? array_keys( $data ) : (array) $value;
-		$associative = d4p_is_array_associative( $data );
+		$associative = is_associative_array( $data );
 
 		if ( $multiple ) {
 			$this->part_check_uncheck_all();
@@ -426,7 +459,7 @@ class Render {
 
 		$readonly = isset( $element->args['readonly'] ) && $element->args['readonly'] ? ' readonly' : '';
 
-		d4p_render_grouped_select( $data, array(
+		Elements::instance()->select_grouped( $data, array(
 			'selected' => $value,
 			'readonly' => $readonly,
 			'name'     => $name_base,
@@ -448,7 +481,7 @@ class Render {
 
 		$readonly = isset( $element->args['readonly'] ) && $element->args['readonly'] ? ' readonly' : '';
 
-		d4p_render_select( $data, array(
+		Elements::instance()->select( $data, array(
 			'selected' => $value,
 			'readonly' => $readonly,
 			'name'     => $name_base,
@@ -474,19 +507,19 @@ class Render {
 
 		echo '</ol>';
 
-		$label = isset( $element->args['label_button_add'] ) ? $element->args['label_button_add'] : __( "Add New Value", "d4plib" );
+		$label = $element->args['label_button_add'] ?? __( "Add New Value", "d4plib" );
 
 		echo '<a role="button" class="button-primary" href="#">' . $label . '</a>';
 		echo '<input type="hidden" value="' . esc_attr( $i ) . '" class="d4p-next-id" />';
 	}
 
 	protected function draw_dropdown_categories( $element, $value, $name_base, $id_base = '' ) {
-		$label_none   = isset( $element->args['label_none'] ) ? $element->args['label_none'] : ' ';
-		$taxonomy     = isset( $element->args['taxonomy'] ) ? $element->args['taxonomy'] : 'category';
-		$hierarchical = isset( $element->args['hierarchical'] ) ? $element->args['hierarchical'] : true;
-		$child        = isset( $element->args['child_of'] ) ? $element->args['child_of'] : 0;
-		$depth        = isset( $element->args['depth'] ) ? $element->args['depth'] : 0;
-		$hide_empty   = isset( $element->args['hide_empty'] ) ? $element->args['hide_empty'] : false;
+		$label_none   = $element->args['label_none'] ?? ' ';
+		$taxonomy     = $element->args['taxonomy'] ?? 'category';
+		$hierarchical = $element->args['hierarchical'] ?? true;
+		$child        = $element->args['child_of'] ?? 0;
+		$depth        = $element->args['depth'] ?? 0;
+		$hide_empty   = $element->args['hide_empty'] ?? false;
 
 		$list = wp_dropdown_categories( array(
 			'echo'              => false,
@@ -503,7 +536,7 @@ class Render {
 		) );
 
 		if ( empty( $list ) ) {
-			d4p_render_select( array( '0' => __( "No items to show" ) ), array(
+			Elements::instance()->select( array( '0' => __( "No items to show", "d4plib" ) ), array(
 				'selected' => 0,
 				'name'     => $name_base,
 				'id'       => $id_base,
@@ -515,10 +548,10 @@ class Render {
 	}
 
 	protected function draw_dropdown_pages( $element, $value, $name_base, $id_base = '' ) {
-		$label_none = isset( $element->args['label_none'] ) ? $element->args['label_none'] : ' ';
-		$post_type  = isset( $element->args['post_type'] ) ? $element->args['post_type'] : 'page';
-		$child      = isset( $element->args['child_of'] ) ? $element->args['child_of'] : 0;
-		$depth      = isset( $element->args['depth'] ) ? $element->args['depth'] : 0;
+		$label_none = $element->args['label_none'] ?? ' ';
+		$post_type  = $element->args['post_type'] ?? 'page';
+		$child      = $element->args['child_of'] ?? 0;
+		$depth      = $element->args['depth'] ?? 0;
 
 		$list = wp_dropdown_pages( array(
 			'echo'              => false,
@@ -534,7 +567,7 @@ class Render {
 		) );
 
 		if ( empty( $list ) ) {
-			d4p_render_select( array( '0' => __( "No items to show" ) ), array(
+			Elements::instance()->select( array( '0' => __( "No items to show", "d4plib" ) ), array(
 				'selected' => 0,
 				'name'     => $name_base,
 				'id'       => $id_base,
@@ -703,7 +736,7 @@ class Render {
 
 	protected function draw_password( $element, $value, $name_base, $id_base ) {
 		$readonly     = isset( $element->args['readonly'] ) && $element->args['readonly'] ? ' readonly' : '';
-		$autocomplete = isset( $element->args['autocomplete'] ) ? d4p_sanitize_slug( $element->args['autocomplete'] ) : 'off';
+		$autocomplete = isset( $element->args['autocomplete'] ) ? sanitize_slug( $element->args['autocomplete'] ) : 'off';
 
 		echo sprintf( '<label for="%s"><span class="d4p-accessibility-show-for-sr">%s: </span></label><input%s type="password" name="%s" id="%s" value="%s" class="widefat" autocomplete="' . $autocomplete . '" />',
 			$id_base, $element->title, $readonly, esc_attr( $name_base ), esc_attr( $id_base ), esc_attr( $value ) );
@@ -764,6 +797,38 @@ class Render {
 
 	protected function draw_expandable_raw( $element, $value, $name_base, $id_base = '' ) {
 		$this->draw_expandable_text( $element, $value, $name_base, $id_base );
+	}
+
+	protected function draw_css_size( $element, $value, $name_base, $id_base = '' ) {
+		$sizes = list_css_size_units();
+
+		$pairs = array();
+
+		foreach ( array_keys( $sizes ) as $unit ) {
+			if ( substr( $value, - strlen( $unit ) ) === $unit ) {
+				$pairs[0] = substr( $value, 0, strlen( $value ) - strlen( $unit ) );
+				$pairs[1] = $unit;
+			}
+		}
+
+		if ( empty( $pairs ) ) {
+			$pairs[0] = floatval( $value );
+			$pairs[1] = 'px';
+		}
+
+		$readonly = isset( $element->args['readonly'] ) && $element->args['readonly'] ? ' readonly' : '';
+
+		echo sprintf( '<label for="%s_val"><span class="d4p-accessibility-show-for-sr">' . __( "Value", "d4plib" ) . ': </span></label><input%s type="number" name="%s[val]" id="%s_val" value="%s" class="widefat" step="0.01" />',
+			$id_base, $readonly, esc_attr( $name_base ), esc_attr( $id_base ), esc_attr( $pairs[0] ) );
+
+		echo sprintf( '<label for="%s_unit"><span class="d4p-accessibility-show-for-sr">' . __( "Unit", "d4plib" ) . ': </span></label>', $id_base );
+
+		Elements::instance()->select( $sizes, array(
+			'selected' => $pairs[1],
+			'name'     => $name_base . '[unit]',
+			'id'       => $id_base . '_unit',
+			'class'    => 'widefat'
+		) );
 	}
 
 	protected function part_check_uncheck_all() {

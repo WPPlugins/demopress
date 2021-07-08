@@ -1,6 +1,30 @@
 <?php
 
-namespace Dev4Press\Core\UI;
+/*
+Name:    Dev4Press\v35\Core\UI\Enqueue
+Version: v3.5
+Author:  Milan Petrovic
+Email:   support@dev4press.com
+Website: https://www.dev4press.com/
+
+== Copyright ==
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <http://www.gnu.org/licenses/>
+*/
+
+namespace Dev4Press\v35\Core\UI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -10,8 +34,9 @@ final class Enqueue {
 	private $_enqueue_prefix = 'd4plib3-';
 	private $_debug;
 	private $_url;
+	private $_rtl;
 
-	/** @var \Dev4Press\Core\Admin\Plugin|\Dev4Press\Core\Admin\Menu\Plugin|\Dev4Press\Core\Admin\Submenu\Plugin */
+	/** @var \Dev4Press\v35\Core\Admin\Plugin|\Dev4Press\v35\Core\Admin\Menu\Plugin|\Dev4Press\v35\Core\Admin\Submenu\Plugin */
 	private $_admin;
 
 	private $_loaded = array(
@@ -21,13 +46,48 @@ final class Enqueue {
 
 	private $_libraries = array(
 		'js'  => array(
-			'meta'                   => array( 'path' => 'js/', 'file' => 'meta', 'ext' => 'js', 'min' => true ),
-			'media'                  => array( 'path' => 'js/', 'file' => 'media', 'ext' => 'js', 'min' => true ),
-			'ctrl'                   => array( 'path' => 'js/', 'file' => 'ctrl', 'ext' => 'js', 'min' => true ),
-			'helpers'                => array( 'path' => 'js/', 'file' => 'helpers', 'ext' => 'js', 'min' => true ),
-			'customizer'             => array( 'path' => 'js/', 'file' => 'customizer', 'ext' => 'js', 'min' => true ),
-			'widgets'                => array( 'path' => 'js/', 'file' => 'widgets', 'ext' => 'js', 'min' => true ),
-			'wizard'                 => array( 'path' => 'js/', 'file' => 'wizard', 'ext' => 'js', 'min' => true ),
+			'meta'                   => array(
+				'path' => 'js/',
+				'file' => 'meta',
+				'ext'  => 'js',
+				'min'  => true
+			),
+			'media'                  => array(
+				'path' => 'js/',
+				'file' => 'media',
+				'ext'  => 'js',
+				'min'  => true
+			),
+			'ctrl'                   => array(
+				'path' => 'js/',
+				'file' => 'ctrl',
+				'ext'  => 'js',
+				'min'  => true
+			),
+			'helpers'                => array(
+				'path' => 'js/',
+				'file' => 'helpers',
+				'ext'  => 'js',
+				'min'  => true
+			),
+			'customizer'             => array(
+				'path' => 'js/',
+				'file' => 'customizer',
+				'ext'  => 'js',
+				'min'  => true
+			),
+			'widgets'                => array(
+				'path' => 'js/',
+				'file' => 'widgets',
+				'ext'  => 'js',
+				'min'  => true
+			),
+			'wizard'                 => array(
+				'path' => 'js/',
+				'file' => 'wizard',
+				'ext'  => 'js',
+				'min'  => true
+			),
 			'confirmsubmit'          => array(
 				'path' => 'js/',
 				'file' => 'confirmsubmit',
@@ -162,22 +222,72 @@ final class Enqueue {
 			)
 		),
 		'css' => array(
-			'pack'                   => array( 'path' => 'css/', 'file' => 'pack', 'ext' => 'css', 'min' => true ),
-			'about'                  => array( 'path' => 'css/', 'file' => 'about', 'ext' => 'css', 'min' => true ),
-			'flags'                  => array( 'path' => 'css/', 'file' => 'flags', 'ext' => 'css', 'min' => true ),
-			'font'                   => array( 'path' => 'css/', 'file' => 'font', 'ext' => 'css', 'min' => true ),
+			'pack'                   => array(
+				'path' => 'css/',
+				'file' => 'pack',
+				'ext'  => 'css',
+				'min'  => true
+			),
+			'about'                  => array(
+				'path' => 'css/',
+				'file' => 'about',
+				'ext'  => 'css',
+				'min'  => true
+			),
+			'flags'                  => array(
+				'path' => 'css/',
+				'file' => 'flags',
+				'ext'  => 'css',
+				'min'  => true
+			),
+			'font'                   => array(
+				'path' => 'css/',
+				'file' => 'font',
+				'ext'  => 'css',
+				'min'  => true
+			),
 			'font-embed'             => array(
 				'path' => 'css/',
 				'file' => 'font-embed',
 				'ext'  => 'css',
 				'min'  => true
 			),
-			'grid'                   => array( 'path' => 'css/', 'file' => 'grid', 'ext' => 'css', 'min' => true ),
-			'ctrl'                   => array( 'path' => 'css/', 'file' => 'ctrl', 'ext' => 'css', 'min' => true ),
-			'meta'                   => array( 'path' => 'css/', 'file' => 'meta', 'ext' => 'css', 'min' => true ),
-			'options'                => array( 'path' => 'css/', 'file' => 'options', 'ext' => 'css', 'min' => true ),
-			'shared'                 => array( 'path' => 'css/', 'file' => 'shared', 'ext' => 'css', 'min' => true ),
-			'widgets'                => array( 'path' => 'css/', 'file' => 'widgets', 'ext' => 'css', 'min' => true ),
+			'grid'                   => array(
+				'path' => 'css/',
+				'file' => 'grid',
+				'ext'  => 'css',
+				'min'  => true
+			),
+			'ctrl'                   => array(
+				'path' => 'css/',
+				'file' => 'ctrl',
+				'ext'  => 'css',
+				'min'  => true
+			),
+			'meta'                   => array(
+				'path' => 'css/',
+				'file' => 'meta',
+				'ext'  => 'css',
+				'min'  => true
+			),
+			'options'                => array(
+				'path' => 'css/',
+				'file' => 'options',
+				'ext'  => 'css',
+				'min'  => true
+			),
+			'shared'                 => array(
+				'path' => 'css/',
+				'file' => 'shared',
+				'ext'  => 'css',
+				'min'  => true
+			),
+			'widgets'                => array(
+				'path' => 'css/',
+				'file' => 'widgets',
+				'ext'  => 'css',
+				'min'  => true
+			),
 			'customizer'             => array(
 				'path' => 'css/',
 				'file' => 'customizer',
@@ -204,8 +314,18 @@ final class Enqueue {
 				'min'  => true,
 				'int'  => array( 'admin' )
 			),
-			'rtl'                    => array( 'path' => 'css/', 'file' => 'rtl', 'ext' => 'css', 'min' => true ),
-			'ballooon'               => array( 'path' => 'css/', 'file' => 'rtl', 'ext' => 'css', 'min' => true ),
+			'rtl'                    => array(
+				'path' => 'css/',
+				'file' => 'rtl',
+				'ext'  => 'css',
+				'min'  => true
+			),
+			'balloon'                => array(
+				'path' => 'css/',
+				'file' => 'balloon',
+				'ext'  => 'css',
+				'min'  => true
+			),
 			'flatpickr'              => array(
 				'path' => 'libraries/flatpickr/',
 				'file' => 'flatpickr.min',
@@ -236,10 +356,10 @@ final class Enqueue {
 		$this->_url   = $base_url;
 		$this->_admin = $admin;
 
-		$this->_debug = $this->_admin->is_debug;
+		add_action( 'admin_init', array( $this, 'start' ), 15 );
 	}
 
-	/** @return \Dev4Press\Core\UI\Enqueue */
+	/** @return Enqueue */
 	public static function instance( $base_url, $admin ) {
 		static $_d4p_lib_loader = array();
 
@@ -250,21 +370,30 @@ final class Enqueue {
 		return $_d4p_lib_loader[ $base_url ];
 	}
 
-	/** @return \Dev4Press\Core\UI\Enqueue */
+	public function is_rtl() {
+		return $this->_rtl;
+	}
+
+	public function start() {
+		$this->_rtl   = is_rtl();
+		$this->_debug = $this->_admin->is_debug;
+	}
+
+	/** @return Enqueue */
 	public function js( $name ) {
 		$this->add( 'js', $name );
 
 		return $this;
 	}
 
-	/** @return \Dev4Press\Core\UI\Enqueue */
+	/** @return Enqueue */
 	public function css( $name ) {
 		$this->add( 'css', $name );
 
 		return $this;
 	}
 
-	/** @return \Dev4Press\Core\UI\Enqueue */
+	/** @return Enqueue */
 	public function flatpickr( $plugins = array() ) {
 		$this->add( 'js', 'flatpickr' );
 		$this->add( 'css', 'flatpickr' );
@@ -279,7 +408,7 @@ final class Enqueue {
 		return $this;
 	}
 
-	/** @return \Dev4Press\Core\UI\Enqueue */
+	/** @return Enqueue */
 	public function wp( $includes = array() ) {
 		$defaults = array( 'dialog' => false, 'color_picker' => false, 'media' => false, 'sortable' => false );
 		$includes = shortcode_atts( $defaults, $includes );
@@ -334,7 +463,7 @@ final class Enqueue {
 		if ( isset( $this->_libraries[ $type ][ $name ] ) ) {
 			if ( ! $this->is_added( $type, $name ) ) {
 				$obj = $this->_libraries[ $type ][ $name ];
-				$req = isset( $obj['req'] ) ? $obj['req'] : array();
+				$req = $obj['req'] ?? array();
 
 				if ( isset( $obj['int'] ) && ! empty( $obj['int'] ) ) {
 					foreach ( $obj['int'] as $lib ) {
@@ -347,8 +476,8 @@ final class Enqueue {
 				}
 
 				$handle = $this->prefix() . $name;
-				$ver    = isset( $obj['ver'] ) ? $obj['ver'] : D4P_CORE_VERSION;
-				$footer = isset( $obj['footer'] ) ? $obj['footer'] : true;
+				$ver    = $obj['ver'] ?? D4P_CORE_VERSION;
+				$footer = $obj['footer'] ?? true;
 
 				$this->enqueue( $type, $handle, $this->url( $obj ), $req, $ver, $footer );
 

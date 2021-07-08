@@ -1,6 +1,34 @@
 <?php
 
-namespace Dev4Press\Core\Shared;
+/*
+Name:    Dev4Press\v35\Core\Shared\Enqueue
+Version: v3.5
+Author:  Milan Petrovic
+Email:   support@dev4press.com
+Website: https://www.dev4press.com/
+
+== Copyright ==
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <http://www.gnu.org/licenses/>
+*/
+
+namespace Dev4Press\v35\Core\Shared;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class Enqueue {
 	static private $_current_instance = null;
@@ -30,7 +58,7 @@ class Enqueue {
 				'lib'        => true,
 				'path'       => 'flatpickr/',
 				'file'       => 'flatpickr.min',
-				'ver'        => '4.6.3',
+				'ver'        => '4.6.9',
 				'ext'        => 'js',
 				'min'        => false,
 				'min_locale' => true,
@@ -40,7 +68,7 @@ class Enqueue {
 				'lib'  => true,
 				'path' => 'flatpickr/plugins',
 				'file' => 'confirm-date',
-				'ver'  => '4.6.3',
+				'ver'  => '4.6.9',
 				'ext'  => 'js',
 				'min'  => true,
 				'int'  => array( 'flatpickr' )
@@ -49,7 +77,7 @@ class Enqueue {
 				'lib'  => true,
 				'path' => 'flatpickr/plugins',
 				'file' => 'month-select',
-				'ver'  => '4.6.3',
+				'ver'  => '4.6.9',
 				'ext'  => 'js',
 				'min'  => true,
 				'int'  => array( 'flatpickr' )
@@ -58,7 +86,7 @@ class Enqueue {
 				'lib'  => true,
 				'path' => 'flatpickr/plugins',
 				'file' => 'range',
-				'ver'  => '4.6.3',
+				'ver'  => '4.6.9',
 				'ext'  => 'js',
 				'min'  => true,
 				'int'  => array( 'flatpickr' )
@@ -165,7 +193,7 @@ class Enqueue {
 				'lib'  => true,
 				'path' => 'flatpickr/',
 				'file' => 'flatpickr.min',
-				'ver'  => '4.6.3',
+				'ver'  => '4.6.9',
 				'ext'  => 'css',
 				'min'  => false
 			),
@@ -173,7 +201,7 @@ class Enqueue {
 				'lib'  => true,
 				'path' => 'flatpickr/plugins',
 				'file' => 'confirm-date',
-				'ver'  => '4.6.3',
+				'ver'  => '4.6.9',
 				'ext'  => 'css',
 				'min'  => true,
 				'int'  => array( 'flatpickr' )
@@ -182,7 +210,7 @@ class Enqueue {
 				'lib'  => true,
 				'path' => 'flatpickr/plugins',
 				'file' => 'month-select',
-				'ver'  => '4.6.3',
+				'ver'  => '4.6.9',
 				'ext'  => 'css',
 				'min'  => true,
 				'int'  => array( 'flatpickr' )
@@ -193,7 +221,7 @@ class Enqueue {
 	public function __construct( $base_url ) {
 		$this->_url = trailingslashit( $base_url );
 
-		add_action( 'init', array( $this, 'start' ), 5 );
+		add_action( 'init', array( $this, 'start' ), 15 );
 	}
 
 	/** @return Enqueue */
@@ -233,7 +261,7 @@ class Enqueue {
 	}
 
 	public function registered_locale( $script ) {
-		return isset( $this->_locales[ $script ] ) ? $this->_locales[ $script ] : false;
+		return $this->_locales[ $script ] ?? false;
 	}
 
 	public function start() {
@@ -261,7 +289,7 @@ class Enqueue {
 	public function register_styles() {
 		foreach ( $this->_libraries['css'] as $name => $args ) {
 			$code = $args['lib'] ? $this->_enqueue_prefix . $name : $name;
-			$req  = isset( $args['req'] ) ? $args['req'] : array();
+			$req  = $args['req'] ?? array();
 
 			if ( isset( $args['int'] ) && ! empty( $args['int'] ) ) {
 				foreach ( $args['int'] as $lib ) {
@@ -278,8 +306,8 @@ class Enqueue {
 	public function register_scripts() {
 		foreach ( $this->_libraries['js'] as $name => $args ) {
 			$code   = $args['lib'] ? $this->_enqueue_prefix . $name : $name;
-			$req    = isset( $args['req'] ) ? $args['req'] : array();
-			$footer = isset( $args['footer'] ) ? $args['footer'] : true;
+			$req    = $args['req'] ?? array();
+			$footer = $args['footer'] ?? true;
 
 			if ( isset( $args['int'] ) && ! empty( $args['int'] ) ) {
 				foreach ( $args['int'] as $lib ) {

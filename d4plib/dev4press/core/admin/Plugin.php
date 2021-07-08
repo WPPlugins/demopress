@@ -1,33 +1,33 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Admin\Plugin
-Version: v3.3
+Name:    Dev4Press\v35\Core\Admin\Plugin
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Admin;
+namespace Dev4Press\v35\Core\Admin;
 
-use Dev4Press\Core\UI\Enqueue;
+use Dev4Press\v35\Core\UI\Enqueue;
+use WP_Screen;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -49,7 +49,6 @@ abstract class Plugin {
 	public $path = '';
 
 	public $is_debug = false;
-	public $is_rtl = false;
 
 	public $page = false;
 	public $panel = '';
@@ -57,10 +56,10 @@ abstract class Plugin {
 
 	public $screen_id = '';
 
-	/** @var \Dev4Press\Core\UI\Admin\Panel */
+	/** @var \Dev4Press\v35\Core\UI\Admin\Panel */
 	public $object = null;
 
-	/** @var \Dev4Press\Core\UI\Enqueue */
+	/** @var \Dev4Press\v35\Core\UI\Enqueue */
 	public $enqueue = null;
 
 	public $enqueue_packed = true;
@@ -79,20 +78,9 @@ abstract class Plugin {
 		add_action( 'after_setup_theme', array( $this, 'after_setup_theme' ), 20 );
 	}
 
-	/** @return \Dev4Press\Core\Admin\Plugin|\Dev4Press\Core\Admin\Submenu\Plugin|\Dev4Press\Core\Admin\Menu\Plugin */
-	public static function instance() {
-		static $instance = array();
+	abstract public static function instance();
 
-		$class = get_called_class();
-
-		if ( ! isset( $instance[ $class ] ) ) {
-			$instance[ $class ] = new $class();
-		}
-
-		return $instance[ $class ];
-	}
-
-	public function screen() {
+	public function screen() : WP_Screen {
 		return get_current_screen();
 	}
 
@@ -116,7 +104,6 @@ abstract class Plugin {
 
 	public function plugins_loaded() {
 		$this->is_debug = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG;
-		$this->is_rtl   = is_rtl();
 
 		$this->enqueue = Enqueue::instance( $this->url . 'd4plib/', $this );
 
@@ -135,7 +122,7 @@ abstract class Plugin {
 	 * @return string
 	 */
 
-	public function h( $hook ) {
+	public function h( $hook ) : string {
 		return $this->plugin_prefix . '_' . $hook;
 	}
 
@@ -144,7 +131,7 @@ abstract class Plugin {
 	 *
 	 * @return string
 	 */
-	public function v() {
+	public function v() : string {
 		return $this->plugin_prefix . '_handler';
 	}
 
@@ -153,7 +140,7 @@ abstract class Plugin {
 	 *
 	 * @return string
 	 */
-	public function n() {
+	public function n() : string {
 		return $this->plugin_prefix . '_value';
 	}
 
@@ -162,7 +149,7 @@ abstract class Plugin {
 	 *
 	 * @return string
 	 */
-	public function p() {
+	public function p() : string {
 		return $this->plugin_prefix;
 	}
 
@@ -171,7 +158,7 @@ abstract class Plugin {
 	 *
 	 * @return string
 	 */
-	public function plugin_name() {
+	public function plugin_name() : string {
 		return $this->plugin . '/' . $this->plugin . '.php';
 	}
 
@@ -180,11 +167,11 @@ abstract class Plugin {
 	 *
 	 * @return string
 	 */
-	public function title() {
+	public function title() : string {
 		return $this->plugin_title;
 	}
 
-	public function file( $type, $name, $min = true, $base_url = null ) {
+	public function file( $type, $name, $min = true, $base_url = null ) : string {
 		$get = is_null( $base_url ) ? $this->url : $base_url;
 
 		$get .= $type . '/' . $name;
@@ -263,7 +250,7 @@ abstract class Plugin {
 		}
 	}
 
-	public function install_or_update() {
+	public function install_or_update() : bool {
 		$install = $this->settings()->is_install();
 		$update  = $this->settings()->is_update();
 
@@ -276,7 +263,7 @@ abstract class Plugin {
 		return $install || $update;
 	}
 
-	public function svg_icon() {
+	public function svg_icon() : string {
 		return '';
 	}
 
@@ -330,9 +317,11 @@ abstract class Plugin {
 				$this->enqueue->css( 'font' )->css( 'grid' )->css( 'admin' )->css( 'options' )->css( 'balloon' )->css( 'responsive' );
 			}
 
-			if ( $this->is_rtl ) {
+			if ( $this->enqueue->is_rtl() ) {
 				$this->enqueue->css( 'rtl' );
 			}
+
+			$this->extra_enqueue_scripts_plugin();
 
 			do_action( $this->h( 'enqueue_scripts' ) );
 		}
@@ -389,17 +378,15 @@ abstract class Plugin {
 	}
 
 	public function admin_panel() {
-		require_once( $this->lib_path() . 'functions/panel.php' );
-
 		$this->object->prepare();
 		$this->object->show();
 	}
 
-	public function lib_path() {
+	public function lib_path() : string {
 		return $this->path . 'd4plib/';
 	}
 
-	public function panels() {
+	public function panels() : array {
 		return $this->setup_items + $this->menu_items;
 	}
 
@@ -407,16 +394,15 @@ abstract class Plugin {
 		return $msg;
 	}
 
-	public function export_url( $run = 'export', $nonce = null ) {
+	public function export_url( $run = 'export', $nonce = null ) : string {
 		$nonce = is_null( $nonce ) ? 'dev4press-plugin-' . $this->plugin_prefix : $nonce;
 
 		$url = $this->panel_url( 'tools' );
 
 		$url = add_query_arg( $this->v(), 'getback', $url );
 		$url = add_query_arg( 'run', $run, $url );
-		$url = add_query_arg( '_wpnonce', wp_create_nonce( $nonce ), $url );
 
-		return $url;
+		return add_query_arg( '_wpnonce', wp_create_nonce( $nonce ), $url );
 	}
 
 	protected function screen_setup() {
@@ -431,8 +417,11 @@ abstract class Plugin {
 		$this->subpanel = $this->object->validate_subpanel( $this->subpanel );
 	}
 
-	protected function is_metabox_available() {
+	protected function is_metabox_available() : bool {
 		return true;
+	}
+
+	protected function extra_enqueue_scripts_plugin() {
 	}
 
 	protected function extra_enqueue_scripts_widgets() {
@@ -466,9 +455,7 @@ abstract class Plugin {
 
 	abstract public function run_postback();
 
-	/** @return \Dev4Press\Core\Plugins\Settings */
 	abstract public function settings();
 
-	/** @return \Dev4Press\Core\Options\Settings */
 	abstract public function settings_definitions();
 }

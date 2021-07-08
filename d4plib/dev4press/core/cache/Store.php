@@ -1,31 +1,30 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Cache\Store
-Version: v3.3
+Name:    Dev4Press\v35\Core\Cache\Store
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Cache;
+namespace Dev4Press\v35\Core\Cache;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -47,7 +46,7 @@ class Store {
 		$this->blog_prefix = $this->multisite ? get_current_blog_id() . ':' : '';
 	}
 
-	public static function instance() {
+	public static function instance() : Store {
 		static $instance = false;
 
 		if ( $instance === false ) {
@@ -57,11 +56,11 @@ class Store {
 		return $instance;
 	}
 
-	protected function _exists( $key, $group ) {
+	protected function _exists( $key, $group ) : bool {
 		return isset( $this->cache[ $group ] ) && ( isset( $this->cache[ $group ][ $key ] ) || array_key_exists( $key, $this->cache[ $group ] ) );
 	}
 
-	private function _group( $group = '' ) {
+	private function _group( $group = '' ) : string {
 		if ( empty( $group ) ) {
 			$group = 'default';
 		}
@@ -69,7 +68,7 @@ class Store {
 		return $group;
 	}
 
-	private function _key( $key, $group ) {
+	private function _key( $key, $group ) : string {
 		if ( $this->multisite && ! isset( $this->global_groups[ $group ] ) ) {
 			$key = $this->blog_prefix . $key;
 		}
@@ -84,7 +83,7 @@ class Store {
 		$this->global_groups = array_merge( $this->global_groups, $groups );
 	}
 
-	public function add( $key, $data, $group = 'default' ) {
+	public function add( $key, $data, $group = 'default' ) : bool {
 		$original_key = $key;
 
 		$group = $this->_group( $group );
@@ -97,7 +96,7 @@ class Store {
 		return $this->set( $original_key, $data, $group );
 	}
 
-	public function delete( $key, $group = 'default' ) {
+	public function delete( $key, $group = 'default' ) : bool {
 		$group = $this->_group( $group );
 		$key   = $this->_key( $key, $group );
 
@@ -131,7 +130,7 @@ class Store {
 		return $force;
 	}
 
-	public function replace( $key, $data, $group = 'default' ) {
+	public function replace( $key, $data, $group = 'default' ) : bool {
 		$group = $this->_group( $group );
 		$key   = $this->_key( $key, $group );
 
@@ -142,7 +141,7 @@ class Store {
 		return $this->set( $key, $data, $group );
 	}
 
-	public function set( $key, $data, $group = 'default' ) {
+	public function set( $key, $data, $group = 'default' ) : bool {
 		$group = $this->_group( $group );
 		$key   = $this->_key( $key, $group );
 
@@ -155,14 +154,14 @@ class Store {
 		return true;
 	}
 
-	public function in( $key, $group = 'default' ) {
+	public function in( $key, $group = 'default' ) : bool {
 		$group = $this->_group( $group );
 		$key   = $this->_key( $key, $group );
 
 		return $this->_exists( $key, $group );
 	}
 
-	public function flush( $group = null ) {
+	public function flush( $group = null ) : bool {
 		if ( is_null( $group ) ) {
 			$this->cache = array();
 		} else {
@@ -173,7 +172,7 @@ class Store {
 		return true;
 	}
 
-	public function get_group( $group ) {
+	public function get_group( $group ) : array {
 		if ( isset( $this->cache[ $group ] ) ) {
 			return $this->cache[ $group ];
 		}
@@ -198,7 +197,7 @@ class Store {
 		$this->blog_prefix = $this->multisite ? $blog_id . ':' : '';
 	}
 
-	public function cache() {
+	public function cache() : array {
 		return $this->cache;
 	}
 }

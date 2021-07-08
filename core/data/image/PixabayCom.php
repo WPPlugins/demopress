@@ -2,9 +2,9 @@
 
 namespace Dev4Press\Plugin\DemoPress\Data\Image;
 
-use Dev4Press\Core\Options\Element as EL;
-use Dev4Press\Core\Options\Type;
 use Dev4Press\Plugin\DemoPress\Library\Pixabay;
+use Dev4Press\v35\Core\Options\Element as EL;
+use Dev4Press\v35\Core\Options\Type;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -15,7 +15,7 @@ class PixabayCom extends Base {
 
 	public function settings( $base, $type, $name, $class, $hidden = false ) {
 		return array(
-			EL::i( $base, $this->el_option_name( $type, $name, 'category' ), __( "Category", "demopress" ), '', Type::SELECT, '' )->data( 'array', array(
+			EL::i( $base, $this->el_option_name( $type, $name, 'category' ), __( "Category", "demopress" ), '', Type::SELECT )->data( 'array', array(
 				''               => __( "All", "demopress" ),
 				'backgrounds'    => __( "Backgrounds", "demopress" ),
 				'fashion'        => __( "Fashion", "demopress" ),
@@ -24,11 +24,11 @@ class PixabayCom extends Base {
 				'education'      => __( "Education", "demopress" ),
 				'feelings'       => __( "Feelings", "demopress" ),
 				'health'         => __( "Health", "demopress" ),
-				'people'         => __( "Poeple", "demopress" ),
+				'people'         => __( "People", "demopress" ),
 				'religion'       => __( "Religion", "demopress" ),
 				'places'         => __( "Places", "demopress" ),
 				'animals'        => __( "Animals", "demopress" ),
-				'industry'       => __( "Indistry", "demopress" ),
+				'industry'       => __( "Industry", "demopress" ),
 				'computer'       => __( "Computer", "demopress" ),
 				'food'           => __( "Food", "demopress" ),
 				'sports'         => __( "Sports", "demopress" ),
@@ -93,8 +93,8 @@ class PixabayCom extends Base {
 	public function run( $settings = array(), $generator = null ) {
 		$args = array(
 			'image_type' => 'photo',
-			'q'          => isset( $settings['query'] ) ? $settings['query'] : '',
-			'size'       => isset( $settings['size'] ) ? $settings['size'] : 'large'
+			'q'          => $settings['query'] ?? '',
+			'size'       => $settings['size'] ?? 'large'
 		);
 
 		if ( isset( $settings['orientation'] ) && $settings['orientation'] != 'all' ) {

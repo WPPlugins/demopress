@@ -1,62 +1,39 @@
 <?php
 
 /*
-Name:    Base Library Functions: Helpers
-Version: v3.3
+Name:    Dev4Press\v35\Functions
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
+
+namespace Dev4Press\v35\Functions;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! function_exists( 'is_odd' ) ) {
-	function is_odd( $number ) {
-		return $number & 1;
-	}
-}
-
-if ( ! function_exists( 'is_divisible' ) ) {
-	function is_divisible( $number, $by_number ) {
-		return $number % $by_number == 0;
-	}
-}
-
-if ( ! function_exists( 'd4p_clean_ids_list' ) ) {
-	function d4p_clean_ids_list( $ids ) {
-		$ids = (array) $ids;
-
-		$ids = array_map( 'absint', $ids );
-		$ids = array_unique( $ids );
-		$ids = array_filter( $ids );
-
-		return $ids;
-	}
-}
-
-if ( ! function_exists( 'd4p_replace_tags_in_content' ) ) {
-	function d4p_replace_tags_in_content( $content, $tags ) {
+if ( ! function_exists( __NAMESPACE__ . '\replace_tags_in_content' ) ) {
+	function replace_tags_in_content( $content, $tags, $before = '%', $after = '%' ) : string {
 		foreach ( $tags as $tag => $replace ) {
-			$_tag = '%' . $tag . '%';
+			$_tag = $before . $tag . $after;
 
 			if ( strpos( $content, $_tag ) !== false ) {
 				$content = str_replace( $_tag, $replace, $content );
@@ -67,20 +44,14 @@ if ( ! function_exists( 'd4p_replace_tags_in_content' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_is_array_associative' ) ) {
-	function d4p_is_array_associative( $array ) {
-		return is_array( $array ) && ( 0 !== count( array_diff_key( $array, array_keys( array_keys( $array ) ) ) ) || count( $array ) == 0 );
-	}
-}
-
-if ( ! function_exists( 'd4p_strleft' ) ) {
-	function d4p_strleft( $s1, $s2 ) {
+if ( ! function_exists( __NAMESPACE__ . '\strleft' ) ) {
+	function strleft( $s1, $s2 ) {
 		return substr( $s1, 0, strpos( $s1, $s2 ) );
 	}
 }
 
-if ( ! function_exists( 'd4p_scan_dir' ) ) {
-	function d4p_scan_dir( $path, $filter = 'files', $extensions = array(), $reg_expr = '', $full_path = false ) {
+if ( ! function_exists( __NAMESPACE__ . '\scan_dir' ) ) {
+	function scan_dir( $path, $filter = 'files', $extensions = array(), $reg_expr = '', $full_path = false ) : array {
 		$extensions = (array) $extensions;
 		$filter     = ! in_array( $filter, array( 'folders', 'files', 'all' ) ) ? 'files' : $filter;
 		$path       = str_replace( '\\', '/', $path );
@@ -117,8 +88,8 @@ if ( ! function_exists( 'd4p_scan_dir' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_filesize_format' ) ) {
-	function d4p_filesize_format( $size, $decimals = 2, $sep = ' ' ) {
+if ( ! function_exists( __NAMESPACE__ . '\file_size_format' ) ) {
+	function file_size_format( $size, $decimals = 2, $sep = ' ' ) : string {
 		$_size = intval( $size );
 
 		if ( strlen( $_size ) >= 10 ) {
@@ -142,16 +113,43 @@ if ( ! function_exists( 'd4p_filesize_format' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_text_length_limit' ) ) {
-	function d4p_text_length_limit( $text, $length = 200, $append = '&hellip;' ) {
-		if ( function_exists( 'mb_strlen' ) ) {
-			$text_length = mb_strlen( $text );
-		} else {
-			$text_length = strlen( $text );
-		}
+if ( ! function_exists( __NAMESPACE__ . '\list_css_size_units' ) ) {
+	function list_css_size_units() : array {
+		return array(
+			'px'   => 'px',
+			'%'    => '%',
+			'em'   => 'em',
+			'rem'  => 'rem',
+			'in'   => 'in',
+			'cm'   => 'cm',
+			'mm'   => 'mm',
+			'pt'   => 'pt',
+			'pc'   => 'pc',
+			'ex'   => 'ex',
+			'ch'   => 'ch',
+			'vw'   => 'vw',
+			'vh'   => 'vh',
+			'vmin' => 'vmin',
+			'vmax' => 'vmax'
+		);
+	}
+}
+
+if ( ! function_exists( __NAMESPACE__ . '\text_length_limit' ) ) {
+	function text_length_limit( $text, $length = 200, $append = '&hellip;' ) : string {
+		$text_length = function_exists( 'mb_strlen' )
+			?
+			mb_strlen( $text )
+			:
+			strlen( $text );
 
 		if ( ! empty( $length ) && ( $text_length > $length ) ) {
-			$text = substr( $text, 0, $length - 1 );
+
+			$text = function_exists( 'mb_substr' )
+				?
+				mb_substr( $text, 0, $length - 1 )
+				:
+				substr( $text, 0, $length - 1 );
 			$text .= $append;
 		}
 
@@ -159,8 +157,8 @@ if ( ! function_exists( 'd4p_text_length_limit' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_entity_decode' ) ) {
-	function d4p_entity_decode( $content, $quote_style = null, $charset = null ) {
+if ( ! function_exists( __NAMESPACE__ . '\entity_decode' ) ) {
+	function entity_decode( $content, $quote_style = null, $charset = null ) : string {
 		if ( null === $quote_style ) {
 			$quote_style = ENT_QUOTES;
 		}
@@ -173,8 +171,8 @@ if ( ! function_exists( 'd4p_entity_decode' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_str_replace_first' ) ) {
-	function d4p_str_replace_first( $search, $replace, $subject ) {
+if ( ! function_exists( __NAMESPACE__ . '\str_replace_first' ) ) {
+	function str_replace_first( $search, $replace, $subject ) {
 		$pos = strpos( $subject, $search );
 
 		if ( $pos !== false ) {
@@ -185,8 +183,8 @@ if ( ! function_exists( 'd4p_str_replace_first' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_extract_images_urls' ) ) {
-	function d4p_extract_images_urls( $search, $limit = 0 ) {
+if ( ! function_exists( __NAMESPACE__ . '\extract_images_urls' ) ) {
+	function extract_images_urls( $search, $limit = 0 ) {
 		$images  = array();
 		$matches = array();
 
@@ -212,8 +210,8 @@ if ( ! function_exists( 'd4p_extract_images_urls' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_gzip_uncompressed_size' ) ) {
-	function d4p_gzip_uncompressed_size( $file_path ) {
+if ( ! function_exists( __NAMESPACE__ . '\gzip_uncompressed_size' ) ) {
+	function gzip_uncompressed_size( $file_path ) {
 		$fp = fopen( $file_path, "rb" );
 		fseek( $fp, - 4, SEEK_END );
 		$buf = fread( $fp, 4 );
@@ -223,49 +221,41 @@ if ( ! function_exists( 'd4p_gzip_uncompressed_size' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_remove_from_array_by_value' ) ) {
-	function d4p_remove_from_array_by_value( $input, $val, $preserve_keys = true ) {
+if ( ! function_exists( __NAMESPACE__ . '\remove_from_array_by_value' ) ) {
+	function remove_from_array_by_value( $input, $val, $preserve_keys = true ) : array {
 		if ( empty( $input ) || ! is_array( $input ) ) {
-			return false;
+			return array();
 		}
 
 		while ( in_array( $val, $input ) ) {
 			unset( $input[ array_search( $val, $input ) ] );
 		}
 
-		$output = $preserve_keys ? $input : array_values( $input );
-
-		return (array) $output;
+		return $preserve_keys ? $input : array_values( $input );
 	}
 }
 
-if ( ! function_exists( 'd4p_slug_to_name' ) ) {
-	function d4p_slug_to_name( $code, $sep = '_' ) {
+if ( ! function_exists( __NAMESPACE__ . '\slug_to_name' ) ) {
+	function slug_to_name( $code, $sep = '_' ) : string {
 		$exp = explode( $sep, $code );
 
 		return ucwords( strtolower( join( ' ', $exp ) ) );
 	}
 }
 
-if ( ! function_exists( 'd4p_has_gravatar' ) ) {
-	function d4p_has_gravatar( $email ) {
+if ( ! function_exists( __NAMESPACE__ . '\has_gravatar' ) ) {
+	function has_gravatar( $email ) : bool {
 		$hash = md5( strtolower( trim( $email ) ) );
 
 		$url     = 'https://www.gravatar.com/avatar/' . $hash . '?d=404';
 		$headers = get_headers( $url );
 
-		return preg_match( "/200/", $headers[0] ) == 1;
+		return preg_match( "/200/", $headers[0] ) === 1;
 	}
 }
 
-if ( ! function_exists( 'd4p_is_valid_md5' ) ) {
-	function d4p_is_valid_md5( $hash = '' ) {
-		return strlen( $hash ) == 32 && ctype_xdigit( $hash );
-	}
-}
-
-if ( ! function_exists( 'd4p_php_ini_size_value' ) ) {
-	function d4p_php_ini_size_value( $name ) {
+if ( ! function_exists( __NAMESPACE__ . '\php_ini_size_value' ) ) {
+	function php_ini_size_value( $name ) {
 		$ini = ini_get( $name );
 
 		if ( $ini === false ) {
@@ -292,28 +282,8 @@ if ( ! function_exists( 'd4p_php_ini_size_value' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_is_datetime_valid' ) ) {
-	function d4p_is_datetime_valid( $date, $format = 'Y-m-d H:i:s' ) {
-		$d = DateTime::createFromFormat( $format, $date );
-
-		return $d && $d->format( $format ) == $date;
-	}
-}
-
-if ( ! function_exists( 'd4p_mysql_date' ) ) {
-	function d4p_mysql_date( $time ) {
-		return date( 'Y-m-d H:i:s', $time );
-	}
-}
-
-if ( ! function_exists( 'd4p_mysql_datetime_format' ) ) {
-	function d4p_mysql_datetime_format() {
-		return 'Y-m-d H:i:s';
-	}
-}
-
-if ( ! function_exists( 'd4p_url_campaign_tracking' ) ) {
-	function d4p_url_campaign_tracking( $url, $campaign = '', $medium = '', $content = '', $term = '', $source = null ) {
+if ( ! function_exists( __NAMESPACE__ . '\url_campaign_tracking' ) ) {
+	function url_campaign_tracking( $url, $campaign = '', $medium = '', $content = '', $term = '', $source = null ) : string {
 		if ( ! empty( $campaign ) ) {
 			$url = add_query_arg( 'utm_campaign', $campaign, $url );
 		}
@@ -342,40 +312,24 @@ if ( ! function_exists( 'd4p_url_campaign_tracking' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_user_agent' ) ) {
-	function d4p_user_agent() {
-		if ( isset( $_SERVER['HTTP_USER_AGENT'] ) ) {
-			return d4p_sanitize_basic( trim( $_SERVER['HTTP_USER_AGENT'] ) );
+if ( ! function_exists( __NAMESPACE__ . '\array_to_html_attributes' ) ) {
+	function array_to_html_attributes( $input ) : string {
+		$list = array();
+
+		foreach ( $input as $item => $value ) {
+			if ( is_bool( $value ) ) {
+				$list[] = $item;
+			} else {
+				$list[] = $item . '="' . esc_attr( $value ) . '"';
+			}
 		}
 
-		return '';
+		return join( ' ', $list );
 	}
 }
 
-if ( ! function_exists( 'd4p_is_request_post' ) ) {
-	function d4p_is_request_post() {
-		return $_SERVER['REQUEST_METHOD'] === 'POST';
-	}
-}
-
-if ( ! function_exists( 'd4p_is_wp_error' ) ) {
-	function d4p_is_wp_error( $thing ) {
-		return ( $thing instanceof WP_Error ) || ( $thing instanceof \Dev4Press\Core\Helpers\Error );
-	}
-}
-
-if ( ! function_exists( 'd4p_is_regex_valid' ) ) {
-	function d4p_is_regex_valid( $regex ) {
-		if ( preg_match( '/' . $regex . '/i', 'dev4press' ) !== false ) {
-			return true;
-		}
-
-		return preg_last_error();
-	}
-}
-
-if ( ! function_exists( 'd4p_get_regex_error' ) ) {
-	function d4p_get_regex_error( $error_code ) {
+if ( ! function_exists( __NAMESPACE__ . '\get_regex_error' ) ) {
+	function get_regex_error( $error_code ) : string {
 		if ( is_bool( $error_code ) ) {
 			return 'OK';
 		}
@@ -390,8 +344,34 @@ if ( ! function_exists( 'd4p_get_regex_error' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_file_size_format' ) ) {
-	function d4p_file_size_format( $size, $decimals = 2 ) {
-		return d4p_filesize_format( $size, $decimals );
+if ( ! function_exists( __NAMESPACE__ . '\split_textarea_to_list' ) ) {
+	function split_textarea_to_list( $value, $empty_lines = false ) {
+		$elements = preg_split( "/[\n\r]/", $value );
+
+		if ( ! $empty_lines ) {
+			$results = array();
+
+			foreach ( $elements as $el ) {
+				if ( trim( $el ) != '' ) {
+					$results[] = $el;
+				}
+			}
+
+			return $results;
+		} else {
+			return $elements;
+		}
+	}
+}
+
+if ( ! function_exists( __NAMESPACE__ . '\ids_from_string' ) ) {
+	function ids_from_string( $input, $delimiter = ',', $map = 'absint' ) : string {
+		$ids = strip_tags( stripslashes( $input ) );
+
+		$ids = explode( $delimiter, $ids );
+		$ids = array_map( 'trim', $ids );
+		$ids = array_map( $map, $ids );
+
+		return array_filter( $ids );
 	}
 }

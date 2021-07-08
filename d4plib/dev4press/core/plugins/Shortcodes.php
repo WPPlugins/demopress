@@ -1,41 +1,36 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Plugins\Widget
-Version: v3.3
+Name:    Dev4Press\v35\Core\Plugins\Widget
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Plugins;
+namespace Dev4Press\v35\Core\Plugins;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 abstract class Shortcodes {
-	public $shortcake = '';
-	public $shortcake_full = '';
-	public $shortcake_title = 'Dev4Press';
-
 	public $prefix = 'd4p';
 	public $shortcodes = array();
 	public $registered = array();
@@ -44,16 +39,15 @@ abstract class Shortcodes {
 		$this->init();
 
 		$this->_register();
-		$this->_shortcake();
 	}
 
 	abstract public function init();
 
-	protected function _real_code( $code ) {
-		return $this->prefix != '' ? $this->prefix . '_' . $code : $code;
+	protected function _real_code( $code ) : string {
+		return ! empty( $this->prefix ) ? $this->prefix . '_' . $code : $code;
 	}
 
-	protected function _wrapper( $content, $name, $extra_class = '', $tag = 'div' ) {
+	protected function _wrapper( $content, $name, $extra_class = '', $tag = 'div' ) : string {
 		$classes = array(
 			$this->prefix . '-shortcode-wrapper',
 			$this->prefix . '-shortcode-' . str_replace( '_', '-', $name )
@@ -82,15 +76,11 @@ abstract class Shortcodes {
 		}
 	}
 
-	protected function _shortcake() {
-		add_action( 'shortcode_ui_before_do_shortcode', array( $this, 'shortcake_before' ) );
+	protected function _args( $code ) : array {
+		return $this->shortcodes[ $code ]['args'] ?? array();
 	}
 
-	protected function _args( $code ) {
-		return isset( $this->shortcodes[ $code ]['args'] ) ? $this->shortcodes[ $code ]['args'] : array();
-	}
-
-	protected function _atts( $code, $atts = array() ) {
+	protected function _atts( $code, $atts = array() ) : array {
 		$real_code = $this->_real_code( $code );
 
 		if ( isset( $atts[0] ) ) {
@@ -101,10 +91,33 @@ abstract class Shortcodes {
 		$default               = $this->shortcodes[ $code ]['atts'];
 		$default[ $real_code ] = '';
 
-		return shortcode_atts( $default, $atts );
+		$atts = shortcode_atts( $default, $atts );
+		$bool = $this->shortcodes[ $code ]['bool'] ?? array();
+		$list = $this->shortcodes[ $code ]['list'] ?? array();
+		$int  = $this->shortcodes[ $code ]['int'] ?? array();
+
+		foreach ( $bool as $key ) {
+			if ( ! is_bool( $atts[ $key ] ) ) {
+				$atts[ $key ] = $this->_convert_bool( $atts[ $key ] );
+			}
+		}
+
+		foreach ( $list as $key ) {
+			if ( is_string( $atts[ $key ] ) && ! empty( $atts[ $key ] ) ) {
+				$atts[ $key ] = $this->_split_array( $atts[ $key ] );
+			}
+		}
+
+		foreach ( $int as $key ) {
+			if ( ! empty( $atts[ $key ] ) ) {
+				$atts[ $key ] = intval( $atts[ $key ] );
+			}
+		}
+
+		return $atts;
 	}
 
-	protected function _content( $content, $raw = false ) {
+	protected function _content( $content, $raw = false ) : string {
 		if ( $raw ) {
 			return $content;
 		} else {
@@ -112,72 +125,15 @@ abstract class Shortcodes {
 		}
 	}
 
-	protected function _regex( $list = array() ) {
-		if ( empty( $list ) ) {
-			$tagnames  = array_keys( $this->registered );
-			$tagregexp = join( '|', array_map( 'preg_quote', $tagnames ) );
-		} else {
-			$tagregexp = join( '|', $list );
-		}
-
-		return '\\['
-		       . '(\\[?)'
-		       . "($tagregexp)"
-		       . '(?![\\w-])'
-		       . '('
-		       . '[^\\]\\/]*'
-		       . '(?:'
-		       . '\\/(?!\\])'
-		       . '[^\\]\\/]*'
-		       . ')*?'
-		       . ')'
-		       . '(?:'
-		       . '(\\/)'
-		       . '\\]'
-		       . '|'
-		       . '\\]'
-		       . '(?:'
-		       . '('
-		       . '[^\\[]*+'
-		       . '(?:'
-		       . '\\[(?!\\/\\2\\])'
-		       . '[^\\[]*+'
-		       . ')*+'
-		       . ')'
-		       . '\\[\\/\\2\\]'
-		       . ')?'
-		       . ')'
-		       . '(\\]?)';
-
+	private function _convert_bool( $value ) : bool {
+		return $value === 1 || $value === '1' || $value === 'on' || $value === 'yes' || $value === 'true';
 	}
 
-	public function shortcake_before( $shortcode ) {
-		$matches = array();
-		$regex   = $this->_regex();
+	private function _split_array( $value, $sep = ',' ) : array {
+		$value = explode( $sep, $value );
+		$value = array_map( 'trim', $value );
+		$value = array_unique( $value );
 
-		preg_match( "/$regex/s", $shortcode, $matches );
-
-		if ( ! empty( $matches ) ) {
-			$name = $matches[2];
-
-			if ( isset( $this->registered[ $name ] ) ) {
-				$this->shortcake      = $this->registered[ $name ];
-				$this->shortcake_full = $shortcode;
-			}
-		}
-	}
-
-	public function shortcake_preview( $atts, $shortcode ) {
-		$render = '<div style="line-height: 1.3; border: 2px dashed #444444; margin: 5px; padding: 10px;">';
-		$render .= '<div style="color: #666666; font-size: 11px; text-transform: uppercase;">' . $this->shortcake_title . '</div>';
-		$render .= '<div style="color: #333333; font-size: 14px; font-weight: bold;">' . $this->shortcodes[ $shortcode ]['name'] . '</div>';
-		$render .= '<div style="color: #333333; font-size: 12px; font-family: monospace; margin: 5px 0 0 5px;">' . $this->shortcake_full . '</div>';
-		$render .= '</div>';
-
-		return $render;
-	}
-
-	public function in_shortcake_preview( $name ) {
-		return $this->shortcake == $name;
+		return array_filter( $value );
 	}
 }

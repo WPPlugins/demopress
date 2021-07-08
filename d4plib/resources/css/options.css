@@ -43,6 +43,9 @@
   margin: 0 0 0 15px;
   padding: 5px 15px;
 }
+.d4p-settings-section.d4p-switch-section-is-hidden {
+  display: none;
+}
 
 .d4p-settings-table {
   margin: 0;
@@ -65,6 +68,9 @@
 }
 .d4p-settings-table > tbody > tr:first-child th, .d4p-settings-table > tbody > tr:first-child td {
   padding-top: 0;
+}
+.d4p-settings-table > tbody > tr.d4p-switch-option-is-hidden {
+  display: none;
 }
 .d4p-settings-table .d4p-setting-wrapper {
   line-height: 20px;
@@ -138,6 +144,15 @@
   height: 30px;
   line-height: 28px;
 }
+.d4p-settings-table .d4p-setting-wrapper.d4p-setting-css_size input {
+  width: 100px;
+  vertical-align: top;
+}
+.d4p-settings-table .d4p-setting-wrapper.d4p-setting-css_size select {
+  width: 60px;
+  vertical-align: top;
+  margin-left: 10px;
+}
 .d4p-settings-table .d4p-setting-wrapper.d4p-setting-expandable_pairs > div {
   border: 1px solid #CCC;
   padding: 10px;
@@ -187,4 +202,12 @@
 }
 .d4p-section-toggle.d4p-free-height .form-table code {
   font-style: normal;
+}
+
+.dev4press-info-default-value {
+  background-color: #eee;
+  font-family: monospace;
+  color: #111;
+  display: inline-block;
+  padding: 1px 7px;
 }

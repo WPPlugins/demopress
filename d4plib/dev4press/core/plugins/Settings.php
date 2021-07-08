@@ -1,31 +1,30 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Plugins\Settings
-Version: v3.3
+Name:    Dev4Press\v35\Core\Plugins\Settings
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Plugins;
+namespace Dev4Press\v35\Core\Plugins;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,18 +45,7 @@ abstract class Settings {
 		$this->constructor();
 	}
 
-	/** @return Settings */
-	public static function instance() {
-		static $instance = array();
-
-		$class = get_called_class();
-
-		if ( ! isset( $instance[ $class ] ) ) {
-			$instance[ $class ] = new $class();
-		}
-
-		return $instance[ $class ];
-	}
+	abstract public static function instance();
 
 	/** @return Information */
 	public function information() {
@@ -121,7 +109,7 @@ abstract class Settings {
 		}
 	}
 
-	public function exists( $name, $group = 'settings' ) {
+	public function exists( $name, $group = 'settings' ) : bool {
 		if ( isset( $this->current[ $group ][ $name ] ) ) {
 			return true;
 		} else if ( isset( $this->settings[ $group ][ $name ] ) ) {
@@ -131,7 +119,7 @@ abstract class Settings {
 		}
 	}
 
-	public function prefix_get( $prefix, $group = 'settings' ) {
+	public function prefix_get( $prefix, $group = 'settings' ) : array {
 		$settings = array_merge( array_keys( $this->settings[ $group ] ), array_keys( $this->current[ $group ] ) );
 
 		$results = array();
@@ -160,7 +148,7 @@ abstract class Settings {
 		$this->settings[ $group ][ $name ] = $value;
 	}
 
-	public function get( $name, $group = 'settings', $default = null ) {
+	public function raw_get( $name, $group = 'settings', $default = null ) {
 		if ( isset( $this->current[ $group ][ $name ] ) ) {
 			$exit = $this->current[ $group ][ $name ];
 		} else if ( isset( $this->settings[ $group ][ $name ] ) ) {
@@ -169,11 +157,15 @@ abstract class Settings {
 			$exit = $default;
 		}
 
-		return apply_filters( $this->base . '_' . $this->scope . '_settings_get', $exit, $name, $group );
+		return $exit;
+	}
+
+	public function get( $name, $group = 'settings', $default = null ) {
+		return apply_filters( $this->base . '_' . $this->scope . '_settings_get', $this->raw_get( $name, $group, $default ), $name, $group );
 	}
 
 	public function set( $name, $value, $group = 'settings', $save = false ) {
-		$old = isset( $this->current[ $group ][ $name ] ) ? $this->current[ $group ][ $name ] : null;
+		$old = $this->current[ $group ][ $name ] ?? null;
 
 		$this->current[ $group ][ $name ] = $value;
 
@@ -191,11 +183,11 @@ abstract class Settings {
 	}
 
 	public function is_install() {
-		return $this->get( 'install', 'info' );
+		return (bool)$this->get( 'install', 'info' );
 	}
 
 	public function is_update() {
-		return $this->get( 'update', 'info' );
+		return (bool)$this->get( 'update', 'info' );
 	}
 
 	public function mark_for_update() {
@@ -246,10 +238,10 @@ abstract class Settings {
 		}
 	}
 
-	public function import_from_secure_json( $import ) {
-		$name = isset( $import['name'] ) ? $import['name'] : false;
-		$ctrl = isset( $import['ctrl'] ) ? $import['ctrl'] : false;
-		$raw  = isset( $import['data'] ) ? $import['data'] : false;
+	public function import_from_secure_json( $import ) : bool {
+		$name = $import['name'] ?? false;
+		$ctrl = $import['ctrl'] ?? false;
+		$raw  = $import['data'] ?? false;
 
 		$data = gzuncompress( base64_decode( urldecode( $raw ) ) );
 
@@ -294,22 +286,22 @@ abstract class Settings {
 		return json_encode( $export, JSON_PRETTY_PRINT );
 	}
 
-	public function export_to_serialized_php( $list = array() ) {
+	public function export_to_serialized_php( $list = array() ) : string {
 		return serialize( $this->_settings_to_array( $list ) );
 	}
 
-	public function file_version() {
-		return $this->info_version . '.' . $this->info_build;
+	public function file_version() : string {
+		return $this->information()->version . '.' . $this->information()->build;
 	}
 
-	public function plugin_version() {
-		return 'v' . $this->info_version . '_b' . $this->info_build;
+	public function plugin_version() : string {
+		return 'v' . $this->information()->version . '_b' . $this->information()->build;
 	}
 
 	protected function _db() {
 	}
 
-	protected function _name( $name ) {
+	protected function _name( $name ) : string {
 		return 'd4p_' . $this->scope . '_' . $this->info->code . '_' . $name;
 	}
 
@@ -379,11 +371,11 @@ abstract class Settings {
 		return $old;
 	}
 
-	protected function _groups() {
+	protected function _groups() : array {
 		return array_keys( $this->settings );
 	}
 
-	protected function _merge() {
+	protected function _merge() : array {
 		$merged = array();
 
 		foreach ( $this->settings as $key => $data ) {
@@ -421,7 +413,7 @@ abstract class Settings {
 		}
 	}
 
-	protected function _settings_to_array( $list = array() ) {
+	protected function _settings_to_array( $list = array() ) : array {
 		if ( empty( $list ) ) {
 			$list = $this->_groups();
 		}

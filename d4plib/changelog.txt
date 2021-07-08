@@ -1,6 +1,58 @@
 === Dev4Press Library ===
 == Changelog ==
 
+= Version 3.5.3 - 2021.07.08 =
+* Updated: Minor updates to some functions
+* Updated: Removed retired plugins from the list
+* Updated: Various PHP related improvements
+* Fixed: mysqli method for DBLite class
+
+= Version 3.5.2 - 2021.06.21 =
+* New: bbPress related functions
+* Updated: Various core classes PHP specifications
+* Updated: Many small tweaks and changes
+* Updated: Flatpickr 4.6.9
+* Fixed: Some widget related issues
+
+= Version 3.5.1 - 2021.05.01 =
+* New: Icon and information about ArchivesPress plugin
+* Updated: Minor improvements to the ObjectSort class
+* Fixed: Few issues related to sanitize functions scope
+
+= Version 3.5 - 2021.04.14 =
+* New: Major refactoring to include version for every namespace
+* New: Major refactoring to add namespaces to functions
+* New: Reorganization of functions and function files
+* New: Elements class to handle rendering of common HTML tags
+* New: Base Widget class supports generating shortcode
+* New: Admin panels support for RTL text orientation
+* New: Options core Element support for switch section visibility
+* Updated: Widget interface improvements and few tweaks
+* Updated: Frontend Enqueue change action priorities
+* Updated: Improvements to main icons font organization and size
+* Updated: Many small tweaks and changes
+* Updated: Many styling improvements
+* Removed: HTML tags rendering functions
+* Removed: IP wrapper functions
+* Removed: Many obsolete function
+* Fixed: Issues with the names of some of the CSS files
+* Fixed: Detection of the RTL text orientation
+* Fixed: Various small issues
+
+= Version 3.4.1 - 2021.02.24 =
+* Fixed: Issue with the checkboxes rendering function
+
+= Version 3.4 - 2021.02.15 =
+* New: Options core Element support for switch control setting
+* Updated: Various styling improvements to the metabox rendering
+* Updated: Built-in cacert.pem 20210119
+* Updated: Licensing text for individual files
+
+= Version 3.3.1 - 2020.12.28 =
+* New: CSS Size based settings
+* Updated: Various minor core improvements
+* Fixed: Few issues with the admin side rendering
+
 = Version 3.3 - 2020.11.09 =
 * New: Options core classes support render and process overrides
 * New: Date and time based settings
@@ -39,7 +91,7 @@
 * Updated: Various core classes improvements
 * Fixed: few minor issues with Widget core class
 * Fixed: some messages not displayed properly
-* Fixed: missing deactive plugin function
+* Fixed: missing deactivate plugin function
 * Fixed: showing about translation when there are none available
 
 = Version 3.1.1 - 2020.06.17 =
@@ -163,7 +215,7 @@
 = Version 2.5.4 - 2019.01.30 =
 * Updated: Built-in cacert.pem 20190123
 * Edit: Few minor changes to some of the functions
-* Edit: Imporved attribute escaping when rending the settings forms
+* Edit: Improved attribute escaping when rending the settings forms
 
 = Version 2.5.3 - 2019.01.28 =
 * New: Global variable with WordPress version
@@ -172,7 +224,7 @@
 = Version 2.5.2 - 2018.12.30 =
 * Improved: CSS minification method and degree
 * Updated: Built-in cacert.pem 20181205
-* Fix: Settings prefix problem get function with dynamic sttings
+* Fix: Settings prefix problem get function with dynamic settings
 
 = Version 2.5.1 - 2018.12.10 =
 * Updated: Improvements to both download file functions
@@ -209,7 +261,7 @@
 * Updated: Several small styling updates
 * Fix: Some dependencies issues in JavaScript
 * Fix: Broken file names for all translations
-* Fix: Some strings not avaiable for translation
+* Fix: Some strings not available for translation
 
 = Version 2.3.6 - 2018.08.15 =
 * Fix: Some minor JavaScript problems

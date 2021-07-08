@@ -1,35 +1,39 @@
 <?php
 
 /*
-Name:    Base Library Functions: Sanitize
-Version: v3.3
+Name:    Dev4Press\v35\Functions
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
+
+namespace Dev4Press\v35\Functions;
+
+use DateTime;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! function_exists( 'd4p_sanitize_date' ) ) {
-	function d4p_sanitize_date( $value, $format = 'Y-m-d', $return_on_error = '' ) {
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_date' ) ) {
+	function sanitize_date( $value, $format = 'Y-m-d', $return_on_error = '' ) : string {
 		$dt = DateTime::createFromFormat( '!' . $format, $value );
 
 		if ( $dt === false ) {
@@ -40,23 +44,23 @@ if ( ! function_exists( 'd4p_sanitize_date' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_sanitize_time' ) ) {
-	function d4p_sanitize_time( $value, $format = 'H:i:s', $return_on_error = '' ) {
-		return d4p_sanitize_date( $value, $format, $return_on_error );
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_time' ) ) {
+	function sanitize_time( $value, $format = 'H:i:s', $return_on_error = '' ) : string {
+		return sanitize_date( $value, $format, $return_on_error );
 	}
 }
 
-if ( ! function_exists( 'd4p_sanitize_month' ) ) {
-	function d4p_sanitize_month( $value, $format = 'Y-m', $return_on_error = '' ) {
-		return d4p_sanitize_date( $value, $format, $return_on_error );
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_month' ) ) {
+	function sanitize_month( $value, $format = 'Y-m', $return_on_error = '' ) : string {
+		return sanitize_date( $value, $format, $return_on_error );
 	}
 }
 
-if ( ! function_exists( 'd4p_sanitize_file_path' ) ) {
-	function d4p_sanitize_file_path( $filename ) {
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_file_path' ) ) {
+	function sanitize_file_path( $filename ) : string {
 		$filename_raw = $filename;
 
-		$special_chars = apply_filters( 'd4p_sanitize_file_path_chars', array(
+		$special_chars = apply_filters( __NAMESPACE__ . '\sanitize_file_path_chars', array(
 			"?",
 			"[",
 			"]",
@@ -93,21 +97,20 @@ if ( ! function_exists( 'd4p_sanitize_file_path' ) ) {
 		$filename = preg_replace( '/[\r\n\t -]+/', '-', $filename );
 		$filename = trim( $filename, '.-_' );
 
-		return apply_filters( 'd4p_sanitize_file_path', $filename, $filename_raw );
+		return apply_filters( __NAMESPACE__ . '\sanitize_file_path', $filename, $filename_raw );
 	}
 }
 
-if ( ! function_exists( 'd4p_sanitize_key_expanded' ) ) {
-	function d4p_sanitize_key_expanded( $key ) {
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_key_expanded' ) ) {
+	function sanitize_key_expanded( $key ) : string {
 		$key = strtolower( $key );
-		$key = preg_replace( '/[^a-z0-9._\-]/', '', $key );
 
-		return $key;
+		return preg_replace( '/[^a-z0-9._\-]/', '', $key );
 	}
 }
 
-if ( ! function_exists( 'd4p_sanitize_extended' ) ) {
-	function d4p_sanitize_extended( $text, $tags = null, $protocols = array(), $strip_shortcodes = false ) {
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_extended' ) ) {
+	function sanitize_extended( $text, $tags = null, $protocols = array(), $strip_shortcodes = false ) : string {
 		$tags = is_null( $tags ) ? wp_kses_allowed_html( 'post' ) : $tags;
 		$text = stripslashes( $text );
 
@@ -119,8 +122,8 @@ if ( ! function_exists( 'd4p_sanitize_extended' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_sanitize_basic' ) ) {
-	function d4p_sanitize_basic( $text, $strip_shortcodes = true ) {
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_basic' ) ) {
+	function sanitize_basic( $text, $strip_shortcodes = true ) : string {
 		$text = stripslashes( $text );
 
 		if ( $strip_shortcodes ) {
@@ -131,22 +134,22 @@ if ( ! function_exists( 'd4p_sanitize_basic' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_sanitize_html' ) ) {
-	function d4p_sanitize_html( $text, $tags = null, $protocols = array() ) {
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_html' ) ) {
+	function sanitize_html( $text, $tags = null, $protocols = array() ) : string {
 		$tags = is_null( $tags ) ? wp_kses_allowed_html( 'post' ) : $tags;
 
 		return wp_kses( trim( stripslashes( $text ) ), $tags, $protocols );
 	}
 }
 
-if ( ! function_exists( 'd4p_sanitize_slug' ) ) {
-	function d4p_sanitize_slug( $text ) {
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_slug' ) ) {
+	function sanitize_slug( $text ) : string {
 		return trim( sanitize_title_with_dashes( stripslashes( $text ) ), "-_ \t\n\r\0\x0B" );
 	}
 }
 
-if ( ! function_exists( 'd4p_sanitize_html_classes' ) ) {
-	function d4p_sanitize_html_classes( $classes ) {
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_html_classes' ) ) {
+	function sanitize_html_classes( $classes ) : string {
 		$list = explode( ' ', trim( stripslashes( $classes ) ) );
 		$list = array_map( 'sanitize_html_class', $list );
 
@@ -154,185 +157,25 @@ if ( ! function_exists( 'd4p_sanitize_html_classes' ) ) {
 	}
 }
 
-if ( ! function_exists( 'd4p_sanitize_basic_array' ) ) {
-	function d4p_sanitize_basic_array( $input, $strip_shortcodes = true ) {
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_basic_array' ) ) {
+	function sanitize_basic_array( $input, $strip_shortcodes = true ) : array {
 		$output = array();
 
 		foreach ( $input as $key => $value ) {
-			$output[ $key ] = d4p_sanitize_basic( $value, $strip_shortcodes );
+			$output[ $key ] = sanitize_basic( $value, $strip_shortcodes );
 		}
 
 		return $output;
 	}
 }
 
-if ( ! function_exists( 'd4p_ids_from_string' ) ) {
-	function d4p_ids_from_string( $input, $delimiter = ',', $map = 'absint' ) {
-		$ids = strip_tags( stripslashes( $input ) );
+if ( ! function_exists( __NAMESPACE__ . '\sanitize_ids_list' ) ) {
+	function sanitize_ids_list( $ids, $map = 'absint' ) : array {
+		$ids = (array) $ids;
 
-		$ids = explode( $delimiter, $ids );
-		$ids = array_map( 'trim', $ids );
 		$ids = array_map( $map, $ids );
-		$ids = array_filter( $ids );
+		$ids = array_unique( $ids );
 
-		return $ids;
-	}
-}
-
-if ( ! function_exists( 'd4p_kses_expanded_list_of_tags' ) ) {
-	function d4p_kses_expanded_list_of_tags() {
-		return array(
-			'a'          => array(
-				'class'    => true,
-				'href'     => true,
-				'title'    => true,
-				'rel'      => true,
-				'style'    => true,
-				'download' => true,
-				'target'   => true
-			),
-			'abbr'       => array(),
-			'blockquote' => array(
-				'class' => true,
-				'style' => true,
-				'cite'  => true
-			),
-			'div'        => array(
-				'class' => true,
-				'style' => true
-			),
-			'span'       => array(
-				'class' => true,
-				'style' => true
-			),
-			'code'       => array(
-				'class' => true,
-				'style' => true
-			),
-			'p'          => array(
-				'class' => true,
-				'style' => true
-			),
-			'pre'        => array(
-				'class' => true,
-				'style' => true
-			),
-			'em'         => array(
-				'class' => true,
-				'style' => true
-			),
-			'i'          => array(
-				'class' => true,
-				'style' => true
-			),
-			'b'          => array(
-				'class' => true,
-				'style' => true
-			),
-			'strong'     => array(
-				'class' => true,
-				'style' => true
-			),
-			'del'        => array(
-				'datetime' => true,
-				'class'    => true,
-				'style'    => true
-			),
-			'h1'         => array(
-				'align' => true,
-				'class' => true,
-				'style' => true
-			),
-			'h2'         => array(
-				'align' => true,
-				'class' => true,
-				'style' => true
-			),
-			'h3'         => array(
-				'align' => true,
-				'class' => true,
-				'style' => true
-			),
-			'h4'         => array(
-				'align' => true,
-				'class' => true,
-				'style' => true
-			),
-			'h5'         => array(
-				'align' => true,
-				'class' => true,
-				'style' => true
-			),
-			'h6'         => array(
-				'align' => true,
-				'class' => true,
-				'style' => true
-			),
-			'ul'         => array(
-				'class' => true,
-				'style' => true
-			),
-			'ol'         => array(
-				'class' => true,
-				'style' => true,
-				'start' => true
-			),
-			'li'         => array(
-				'class' => true,
-				'style' => true
-			),
-			'img'        => array(
-				'class'  => true,
-				'style'  => true,
-				'src'    => true,
-				'border' => true,
-				'alt'    => true,
-				'height' => true,
-				'width'  => true
-			),
-			'table'      => array(
-				'align'   => true,
-				'bgcolor' => true,
-				'border'  => true,
-				'class'   => true,
-				'style'   => true
-			),
-			'tbody'      => array(
-				'align'  => true,
-				'valign' => true,
-				'class'  => true,
-				'style'  => true
-			),
-			'td'         => array(
-				'align'  => true,
-				'valign' => true,
-				'class'  => true,
-				'style'  => true
-			),
-			'tfoot'      => array(
-				'align'  => true,
-				'valign' => true,
-				'class'  => true,
-				'style'  => true
-			),
-			'th'         => array(
-				'align'  => true,
-				'valign' => true,
-				'class'  => true,
-				'style'  => true
-			),
-			'thead'      => array(
-				'align'  => true,
-				'valign' => true,
-				'class'  => true,
-				'style'  => true
-			),
-			'tr'         => array(
-				'align'  => true,
-				'valign' => true,
-				'class'  => true,
-				'style'  => true
-			)
-		);
+		return array_filter( $ids );
 	}
 }

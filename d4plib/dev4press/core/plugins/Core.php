@@ -1,33 +1,34 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Plugins\Core
-Version: v3.3
+Name:    Dev4Press\v35\Core\Plugins\Core
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Plugins;
+namespace Dev4Press\v35\Core\Plugins;
 
-use Dev4Press\API\Four;
+use Dev4Press\v35\API\Four;
+use function Dev4Press\v35\Functions\bbPress\major_version_number;
+use function Dev4Press\v35\Functions\WP\is_classicpress;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -54,21 +55,10 @@ abstract class Core {
 		add_action( 'after_setup_theme', array( $this, 'after_setup_theme' ) );
 	}
 
-	/** @return Core */
-	public static function instance() {
-		static $instance = array();
-
-		$class = get_called_class();
-
-		if ( ! isset( $instance[ $class ] ) ) {
-			$instance[ $class ] = new $class();
-		}
-
-		return $instance[ $class ];
-	}
+	abstract public static function instance();
 
 	public function plugins_loaded() {
-		if ( d4p_is_classicpress() ) {
+		if ( is_classicpress() ) {
 			$this->cms         = 'classicpress';
 			$this->cms_version = classicpress_version_short();
 		} else {
@@ -211,7 +201,7 @@ abstract class Core {
 		$bbpress = $this->s()->i()->requirement_version( 'bbpress' );
 
 		if ( $bbpress !== false ) {
-			$installed = d4p_get_bbpress_major_version_number( 'full' );
+			$installed = major_version_number( 'full' );
 
 			if ( $installed === 0 || version_compare( $installed, $bbpress, '>=' ) === false ) {
 				$list[] = array( 'bbPress', $installed, $bbpress );
@@ -229,7 +219,7 @@ abstract class Core {
 		return $this->_widget_instance;
 	}
 
-	/** @return \Dev4Press\Core\Plugins\Settings */
+	/** @return \Dev4Press\v35\Core\Plugins\Settings */
 	abstract public function s();
 
 	abstract public function run();

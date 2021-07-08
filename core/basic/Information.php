@@ -2,7 +2,7 @@
 
 namespace Dev4Press\Plugin\DemoPress\Basic;
 
-use Dev4Press\Core\Plugins\Information as BaseInformation;
+use Dev4Press\v35\Core\Plugins\Information as BaseInformation;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -11,12 +11,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Information extends BaseInformation {
 	public $code = 'demopress';
 
-	public $version = '1.1';
-	public $build = 15;
-	public $updated = '2020.11.25';
+	public $version = '1.2';
+	public $build = 30;
+	public $updated = '2021.07.08';
 	public $status = 'stable';
 	public $edition = 'pro';
 	public $released = '2020.11.17';
 
 	public $php = '7.0';
+
+	public static function instance() : Information {
+		static $instance = null;
+
+		if ( ! isset( $instance ) ) {
+			$instance = new Information();
+		}
+
+		return $instance;
+	}
 }

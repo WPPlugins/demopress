@@ -1,33 +1,37 @@
 <?php
 
 /*
-Name:    Dev4Press\Core\Plugins\Widget
-Version: v3.3
+Name:    Dev4Press\v35\Core\Plugins\Widget
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\Core\Plugins;
+namespace Dev4Press\v35\Core\Plugins;
 
 use WP_Widget;
+use function Dev4Press\v35\Functions\sanitize_basic;
+use function Dev4Press\v35\Functions\sanitize_html;
+use function Dev4Press\v35\Functions\sanitize_key_expanded;
+use function Dev4Press\v35\Functions\WP\all_user_roles;
+use function Dev4Press\v35\Functions\WP\is_current_user_roles;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -37,6 +41,9 @@ abstract class Widget extends WP_Widget {
 	public $selective_refresh = true;
 	public $allow_empty_title = false;
 	public $results_cachable = false;
+
+	public $shortcode_mirror = false;
+	public $shortcode_name = '';
 
 	public $cache_prefix = 'd4p';
 	public $cache_method = 'full';
@@ -68,7 +75,7 @@ abstract class Widget extends WP_Widget {
 	protected $cache_time = 0;
 	protected $cache_key = '';
 
-	/** @var \Dev4Press\Core\UI\Widgets */
+	/** @var \Dev4Press\v35\Core\UI\Widgets */
 	protected $widgets_render;
 
 	public function __construct( $id_base = false, $name = '', $widget_options = array(), $control_options = array() ) {
@@ -89,10 +96,26 @@ abstract class Widget extends WP_Widget {
 		$the_tabs = $this->the_form( $instance );
 
 		$tabs = array(
-			'global'   => array( 'name' => __( "Global", "d4plib" ), 'include' => array( 'widget-global' ) ),
-			'extra'    => array( 'name' => __( "Extra", "d4plib" ), 'include' => array( 'widget-extra' ) ),
-			'advanced' => array( 'name' => __( "Advanced", "d4plib" ), 'include' => array( 'widget-advanced' ) )
+			'global'   => array(
+				'name'    => __( "Global", "d4plib" ),
+				'include' => array( 'widget-global' )
+			),
+			'extra'    => array(
+				'name'    => __( "Extra", "d4plib" ),
+				'include' => array( 'widget-extra' )
+			),
+			'advanced' => array(
+				'name'    => '<span title="' . __( "Advanced", "d4plib" ) . '" class="dashicons dashicons-visibility"></span>',
+				'include' => array( 'widget-advanced' )
+			)
 		);
+
+		if ( $this->shortcode_mirror ) {
+			$tabs['shortcode'] = array(
+				'name'    => '<span title="' . __( "Shortcode", "d4plib" ) . '" class="dashicons dashicons-shortcode"></span>',
+				'include' => array( 'widget-shortcode' )
+			);
+		}
 
 		if ( $this->results_cachable ) {
 			$tabs['global']['include'][] = 'widget-cache';
@@ -101,7 +124,7 @@ abstract class Widget extends WP_Widget {
 		if ( ! empty( $the_tabs ) ) {
 			$tabs = array_slice( $tabs, 0, 1, true ) +
 			        $the_tabs +
-			        array_slice( $tabs, 1, 2, true );
+			        array_slice( $tabs, 1, null, true );
 		}
 
 		include( $this->widgets_render->find( 'widget-loader.php' ) );
@@ -139,36 +162,36 @@ abstract class Widget extends WP_Widget {
 	}
 
 	protected function get_valid_list_value( $name, $value, $list ) {
-		$value = d4p_sanitize_basic( $value );
+		$value = sanitize_basic( $value );
 
 		if ( in_array( $value, $list ) ) {
 			return $value;
 		}
 
-		return isset( $this->defaults[ $name ] ) ? $this->defaults[ $name ] : $this->shared_defaults[ $name ];
+		return $this->defaults[ $name ] ?? $this->shared_defaults[ $name ];
 	}
 
 	protected function shared_update( $new_instance, $old_instance ) {
 		$instance = $old_instance;
 
-		$instance['title'] = d4p_sanitize_basic( $new_instance['title'] );
+		$instance['title'] = sanitize_basic( $new_instance['title'] );
 
-		$instance['_class'] = d4p_sanitize_basic( $new_instance['_class'] );
-		$instance['_tab']   = d4p_sanitize_key_expanded( $new_instance['_tab'] );
-		$instance['_hook']  = d4p_sanitize_key_expanded( $new_instance['_hook'] );
-		$instance['_devid'] = d4p_sanitize_key_expanded( $new_instance['_devid'] );
+		$instance['_class'] = sanitize_basic( $new_instance['_class'] );
+		$instance['_tab']   = sanitize_key_expanded( $new_instance['_tab'] );
+		$instance['_hook']  = sanitize_key_expanded( $new_instance['_hook'] );
+		$instance['_devid'] = sanitize_key_expanded( $new_instance['_devid'] );
 
 		$instance['_users'] = $this->get_valid_list_value( '_users', $new_instance['_users'], array_keys( $this->get_list_user_visibility() ) );
 
-		$_caps             = d4p_sanitize_basic( $new_instance['_caps'] );
+		$_caps             = sanitize_basic( $new_instance['_caps'] );
 		$_caps             = explode( ',', $_caps );
 		$instance['_caps'] = array_map( 'trim', $_caps );
 
 		$instance['_roles'] = array();
 
 		if ( isset( $new_instance['_roles'] ) ) {
-			$_roles      = array_map( 'd4p_sanitize_basic', $new_instance['_roles'] );
-			$valid_roles = d4p_get_wordpress_user_roles();
+			$_roles      = array_map( '\Dev4Press\v35\Functions\sanitize_basic', $new_instance['_roles'] );
+			$valid_roles = all_user_roles();
 
 			foreach ( $_roles as $role ) {
 				if ( isset( $valid_roles[ $role ] ) ) {
@@ -185,8 +208,8 @@ abstract class Widget extends WP_Widget {
 			$instance['_before'] = $new_instance['_before'];
 			$instance['_after']  = $new_instance['_after'];
 		} else {
-			$instance['_before'] = d4p_sanitize_html( $new_instance['_before'] );
-			$instance['_after']  = d4p_sanitize_html( $new_instance['_after'] );
+			$instance['_before'] = sanitize_html( $new_instance['_before'] );
+			$instance['_after']  = sanitize_html( $new_instance['_after'] );
 		}
 
 		return $instance;
@@ -247,13 +270,13 @@ abstract class Widget extends WP_Widget {
 		$this->render_widget_footer( $instance );
 	}
 
-	protected function check_visibility( $instance ) {
+	protected function check_visibility( $instance ) : bool {
 		$visible = $this->is_visible( $instance );
 
 		if ( $visible ) {
-			$users = isset( $instance['_users'] ) ? $instance['_users'] : 'all';
-			$roles = isset( $instance['_roles'] ) ? $instance['_roles'] : array();
-			$cap   = isset( $instance['_cap'] ) ? $instance['_cap'] : '';
+			$users = $instance['_users'] ?? 'all';
+			$roles = $instance['_roles'] ?? array();
+			$cap   = $instance['_cap'] ?? '';
 
 			$logged = is_user_logged_in();
 
@@ -265,7 +288,7 @@ abstract class Widget extends WP_Widget {
 				if ( empty( $roles ) ) {
 					$visible = $logged;
 				} else {
-					$visible = d4p_is_current_user_roles( $roles );
+					$visible = is_current_user_roles( $roles );
 				}
 			} else if ( $users == 'caps' && ! empty( $cap ) ) {
 				$visible = current_user_can( $cap );
@@ -283,19 +306,19 @@ abstract class Widget extends WP_Widget {
 		$class   = array( 'd4p-widget-wrapper' );
 		$class[] = str_replace( '_', '-', $this->widget_base );
 
-		if ( $instance['_class'] != '' ) {
+		if ( isset( $instance['_class'] ) && ! empty( $instance['_class'] ) ) {
 			$class[] = $instance['_class'];
 		}
 
 		echo '<div class="' . join( ' ', $class ) . '">' . D4P_EOL;
 
-		if ( isset( $instance['_before'] ) && $instance['_before'] != '' ) {
+		if ( isset( $instance['_before'] ) && ! empty( $instance['_before'] ) ) {
 			echo '<div class="d4p-widget-before">' . $instance['_before'] . '</div>';
 		}
 	}
 
 	protected function render_widget_footer( $instance ) {
-		if ( isset( $instance['_after'] ) && $instance['_after'] != '' ) {
+		if ( isset( $instance['_after'] ) && ! empty( $instance['_after'] ) ) {
 			echo '<div class="d4p-widget-after">' . $instance['_after'] . '</div>';
 		}
 
@@ -306,15 +329,15 @@ abstract class Widget extends WP_Widget {
 		return str_replace( array( '_', ' ' ), array( '-', '-' ), $this->get_field_id( 'tab-' . $tab ) );
 	}
 
-	public function get_defaults() {
+	public function get_defaults() : array {
 		return array_merge( $this->shared_defaults, $this->defaults );
 	}
 
-	public function title( $instance ) {
-		return isset( $instance['title'] ) ? $instance['title'] : '';
+	public function title( $instance ) : string {
+		return $instance['title'] ?? '';
 	}
 
-	public function is_visible( $instance ) {
+	public function is_visible( $instance ) : bool {
 		return true;
 	}
 
@@ -336,13 +359,47 @@ abstract class Widget extends WP_Widget {
 		return false;
 	}
 
+	public function the_shortcode( $instance ) : string {
+		$defaults = $this->defaults;
+
+		if ( isset( $defaults['title'] ) ) {
+			unset( $defaults['title'] );
+		}
+
+		$arrays = array();
+
+		foreach ( $defaults as $key => $value ) {
+			if ( is_array( $value ) ) {
+				$arrays[] = $key;
+			}
+		}
+
+		foreach ( $arrays as $key ) {
+			if ( isset( $instance[ $key ] ) && ! empty( $instance[ $key ] ) ) {
+				$instance[ $key ] = join( ',', $instance[ $key ] );
+			} else {
+				$instance[ $key ] = array();
+			}
+		}
+
+		$shortcode = array();
+
+		foreach ( $defaults as $key => $value ) {
+			if ( $instance[ $key ] !== $value ) {
+				$shortcode[] = $key . '="' . $instance[ $key ] . '"';
+			}
+		}
+
+		return join( ' ', $shortcode );
+	}
+
 	abstract public function the_form( $instance );
 
 	abstract public function the_render( $instance, $results = false );
 
 	abstract public function store_instance( $instance );
 
-	public function get_list_user_visibility() {
+	public function get_list_user_visibility() : array {
 		return array(
 			'all'      => __( "Everyone", "d4plib" ),
 			'users'    => __( "Logged in users", "d4plib" ),
@@ -352,7 +409,7 @@ abstract class Widget extends WP_Widget {
 		);
 	}
 
-	public function get_list_order() {
+	public function get_list_order() : array {
 		return array(
 			'DESC' => __( "Descending", "d4plib" ),
 			'ASC'  => __( "Ascending", "d4plib" )

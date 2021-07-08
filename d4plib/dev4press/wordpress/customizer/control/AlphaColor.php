@@ -1,33 +1,32 @@
 <?php
 
 /*
-Name:    Dev4Press\WordPress\Customizer\Control\AlphaColor
-Version: v3.3
+Name:    Dev4Press\v35\WordPress\Customizer\Control\AlphaColor
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\WordPress\Customizer\Control;
+namespace Dev4Press\v35\WordPress\Customizer\Control;
 
-use Dev4Press\WordPress\Customizer\Control;
+use Dev4Press\v35\WordPress\Customizer\Control;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -52,15 +51,15 @@ class AlphaColor extends Control {
 		parent::__construct( $manager, $id, $args );
 
 		$this->attributes .= 'data-default-color="' . esc_attr( $this->value() ) . '"';
-		$this->attributes .= 'data-alpha="' . ( isset( $this->input_attrs['alpha'] ) ? $this->input_attrs['alpha'] : 'true' ) . '"';
-		$this->attributes .= 'data-reset-alpha="' . ( isset( $this->input_attrs['resetalpha'] ) ? $this->input_attrs['resetalpha'] : 'true' ) . '"';
+		$this->attributes .= 'data-alpha="' . ( $this->input_attrs['alpha'] ?? 'true' ) . '"';
+		$this->attributes .= 'data-reset-alpha="' . ( $this->input_attrs['resetalpha'] ?? 'true' ) . '"';
 		$this->attributes .= 'data-custom-width="0"';
 	}
 
 	public function to_json() {
 		parent::to_json();
 
-		$this->json['colorpickerpalette'] = isset( $this->input_attrs['palette'] ) ? $this->input_attrs['palette'] : $this->defaultPalette;
+		$this->json['colorpickerpalette'] = $this->input_attrs['palette'] ?? $this->defaultPalette;
 	}
 
 	public function render_content() {

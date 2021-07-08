@@ -1,31 +1,32 @@
 <?php
 
 /*
-Name:    Dev4Press\API\Four
-Version: v3.3
+Name:    Dev4Press\v35\API\Four
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\API;
+namespace Dev4Press\v35\API;
+
+use Dev4Press\v35\Core\Helpers\IP;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -87,7 +88,7 @@ class Four {
 		$this->data['multisite'] = is_multisite() ? 'Y' : 'N';
 		$this->data['bbpress']   = $this->_has_bbpress() ? 'Y' : 'N';
 		$this->data['url']       = parse_url( get_bloginfo( 'url' ), PHP_URL_HOST );
-		$this->data['ip']        = d4p_ip_server();
+		$this->data['ip']        = IP::server();
 
 		if ( function_exists( 'd4pupd_get_api_key' ) ) {
 			$this->data['api'] = d4pupd_get_api_key();
@@ -108,7 +109,7 @@ class Four {
 	}
 
 	/** @return Four */
-	public static function instance( $type, $name, $version, $build, $lic = '' ) {
+	public static function instance( $type, $name, $version, $build, $lic = '' ) : Four {
 		static $_d4p_four = null;
 
 		if ( ! isset( $_d4p_four ) ) {
@@ -147,7 +148,7 @@ class Four {
 		$this->ad = $data;
 	}
 
-	public function ad_render( $panel = 'update' ) {
+	public function ad_render( $panel = 'update' ) : string {
 		$render = '';
 
 		if ( ! is_null( $this->ad ) && $this->ad !== false && isset( $this->ad->plugins ) && $this->ad->plugins !== false && is_array( $this->ad->plugins ) && ! empty( $this->ad->plugins ) ) {
@@ -162,7 +163,7 @@ class Four {
 					$render .= '<h6 style="background-color: ' . $plugin->color_dark . ';"><a target="_blank" rel="noopener" href="' . $this->_url( $plugin->url_home, $panel ) . '">' . $plugin->name . '</a></h6>';
 					$render .= '<div class="dev4press-plugin-inner">';
 					$render .= '<div class="dev4press-plugin-thumb">';
-					$render .= '<a target="_blank" rel="noopener" href="' . $this->_url( $plugin->url_home, $panel ) . '"><i class="d4p-icon d4p-plugin-icon-' . $plugin->code . '"></i></a>';
+					$render .= '<a target="_blank" rel="noopener" href="' . $this->_url( $plugin->url_home, $panel ) . '"><i class="d4p-icon d4p-plugin-' . $plugin->code . '"></i></a>';
 					$render .= '</div>';
 					$render .= '<em>' . $plugin->description . '</em>';
 					$render .= '<div class="dev4press-plugin-links">';
@@ -187,41 +188,40 @@ class Four {
 		return $render;
 	}
 
-	private function _url( $url, $campaign = 'install' ) {
+	private function _url( $url, $campaign = 'install' ) : string {
 		$url = add_query_arg( 'utm_source', $this->data['url'], $url );
 		$url = add_query_arg( 'utm_medium', 'web-' . $this->data['name'], $url );
-		$url = add_query_arg( 'utm_campaign', $campaign . '-panel', $url );
 
-		return $url;
+		return add_query_arg( 'utm_campaign', $campaign . '-panel', $url );
 	}
 
 	private function _request_url( $endpoint ) {
 		return str_replace( '{endpoint}', $endpoint, $this->base );
 	}
 
-	private function _header_validate() {
+	private function _header_validate() : string {
 		return $this->data['api'] . '::' .
 		       $this->data['lic'];
 	}
 
-	private function _header_origin() {
+	private function _header_origin() : string {
 		return $this->data['url'] . '::' .
 		       $this->data['multisite'];
 	}
 
-	private function _header_product() {
+	private function _header_product() : string {
 		return $this->data['type'] . '::' .
 		       $this->data['name'] . '::' .
 		       $this->data['version'] . '::' .
 		       $this->data['build'];
 	}
 
-	private function _has_bbpress() {
+	private function _has_bbpress() : bool {
 		if ( function_exists( 'bbp_version' ) ) {
 			$version = bbp_get_version();
 			$version = intval( substr( str_replace( '.', '', $version ), 0, 2 ) );
 
-			return $version > 22;
+			return $version > 24;
 		} else {
 			return false;
 		}

@@ -2,8 +2,8 @@
 
 namespace Dev4Press\Plugin\DemoPress\Admin\Panel;
 
-use Dev4Press\Core\UI\Admin\PanelDashboard;
 use Dev4Press\Plugin\DemoPress\Traits\Panel as TraitPanel;
+use Dev4Press\v35\Core\UI\Admin\PanelDashboard;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,7 +23,7 @@ class Dashboard extends PanelDashboard {
 					                       'icon'  => 'ui-trash',
 					                       'class' => 'button-primary',
 					                       'url'   => $this->a()->panel_url( 'tools', 'cleanup' ),
-					                       'label' => __( "Remove Generated Data", "d4plib" )
+					                       'label' => __( "Remove Generated Data", "demopress" )
 				                       )
 			                       )
 		                       ) + $this->sidebar_links;

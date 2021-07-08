@@ -1,31 +1,30 @@
 <?php
 
 /*
-Name:    Dev4Press\API\Store
-Version: v3.3
+Name:    Dev4Press\v35\API\Store
+Version: v3.5
 Author:  Milan Petrovic
 Email:   support@dev4press.com
 Website: https://www.dev4press.com/
 
 == Copyright ==
-Copyright 2008 - 2020 Milan Petrovic (email: support@dev4press.com)
+Copyright 2008 - 2021 Milan Petrovic (email: support@dev4press.com)
 
-This program is free software; you can redistribute it and/or modify
+This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
+the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-namespace Dev4Press\API;
+namespace Dev4Press\v35\API;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,6 +32,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Store {
 	private $_plugins = array(
+		"archivespress"                    => array(
+			"code"        => "archivespress",
+			"name"        => "ArchivesPress",
+			"description" => "Display indexes based on the dates (years, months, and days archives), authors, and taxonomy terms for quick navigation and filtering of posts.",
+			"punchline"   => "Easy archives index based website navigation",
+			"color"       => "#46537A",
+			'free'        => true,
+			'pro'         => false
+		),
+		"breadcrumbspress"                 => array(
+			"code"        => "breadcrumbspress",
+			"name"        => "BreadcrumbsPress",
+			"description" => "Breadcrumbs based navigation, fully responsive and customizable, supporting post types, all types of archives, 404 pages, search results and third-party plugins.",
+			"punchline"   => "Improve your website navigation with Breadcrumbs",
+			"color"       => "#EA0000",
+			'free'        => true,
+			'pro'         => true
+		),
 		"debugpress"                       => array(
 			"code"        => "debugpress",
 			"name"        => "DebugPress",
@@ -123,15 +140,6 @@ class Store {
 			'free'        => false,
 			'pro'         => true
 		),
-		"gd-crumbs-navigator"              => array(
-			"code"        => "gd-crumbs-navigator",
-			"name"        => "GD Crumbs Navigator",
-			"description" => "Breadcrumbs based navigation, fully responsive and customizable, supporting post types, all types of archives, 404 pages, search results and third-party plugins.",
-			"punchline"   => "Improve your website navigation with Breadcrumbs",
-			"color"       => "#0CA991",
-			'free'        => false,
-			'pro'         => true
-		),
 		"gd-forum-manager-for-bbpress"     => array(
 			"code"        => "gd-forum-manager-for-bbpress",
 			"name"        => "GD Forum Manager for bbPress",
@@ -174,8 +182,8 @@ class Store {
 			"description" => "Easy to use plugin for adding forum members directory page into bbPress powered forums including members filtering and additional widgets for listing members in the sidebar.",
 			"punchline"   => "Members Directory for bbPress powered forums",
 			"color"       => "#057C8C",
-			'free'        => false,
-			'pro'         => true
+			'free'        => true,
+			'pro'         => false
 		),
 		"gd-power-search-for-bbpress"      => array(
 			"code"        => "gd-power-search-for-bbpress",
@@ -231,15 +239,6 @@ class Store {
 			'free'        => false,
 			'pro'         => true
 		),
-		"gd-swift-navigator"               => array(
-			"code"        => "gd-swift-navigator",
-			"name"        => "GD Swift Navigator",
-			"description" => "Add Swift, powerful and easy to use navigation control in the page corner with custom number of action buttons, popup navigation menus or custom HTML content.",
-			"punchline"   => "Swift, powerful and easy to use Navigation",
-			"color"       => "#0773B7",
-			'free'        => false,
-			'pro'         => true
-		),
 		"gd-topic-polls"                   => array(
 			"code"        => "gd-topic-polls",
 			"name"        => "GD Topic Polls for bbPress",
@@ -257,15 +256,6 @@ class Store {
 			"color"       => "#A10A0A",
 			'free'        => false,
 			'pro'         => true
-		),
-		"gd-webfonts-toolbox"              => array(
-			"code"        => "gd-webfonts-toolbox",
-			"name"        => "GD WebFonts Toolbox",
-			"description" => "An easy way to add Web Fonts (Google, Adobe, Typekit) and local FontFaces to standard and custom CSS selectors, with WordPress editor integration and more.",
-			"punchline"   => "Easy and powerful Web fonts integration",
-			"color"       => "#6F0392",
-			'free'        => true,
-			'pro'         => true
 		)
 	);
 
@@ -273,7 +263,7 @@ class Store {
 	}
 
 	/** @return Store */
-	public static function instance() {
+	public static function instance() : Store {
 		static $instance = null;
 
 		if ( ! isset( $instance ) ) {
@@ -283,37 +273,37 @@ class Store {
 		return $instance;
 	}
 
-	public function plugins() {
+	public function plugins() : array {
 		ksort( $this->_plugins );
 
 		return $this->_plugins;
 	}
 
-	public function name( $code ) {
+	public function name( $code ) : string {
 		return isset( $this->_plugins[ $code ] ) ? $this->_plugins[ $code ]['name'] : '';
 	}
 
-	public function description( $code ) {
+	public function description( $code ) : string {
 		return isset( $this->_plugins[ $code ] ) ? $this->_plugins[ $code ]['description'] : '';
 	}
 
-	public function punchline( $code ) {
+	public function punchline( $code ) : string {
 		return isset( $this->_plugins[ $code ] ) ? $this->_plugins[ $code ]['punchline'] : '';
 	}
 
-	public function color( $code ) {
+	public function color( $code ) : string {
 		return isset( $this->_plugins[ $code ] ) ? $this->_plugins[ $code ]['color'] : '';
 	}
 
-	public function url( $code ) {
+	public function url( $code ) : string {
 		return isset( $this->_plugins[ $code ] ) ? 'https://plugins.dev4press.com/' . $code . '/' : '';
 	}
 
-	public function is_free( $code ) {
+	public function is_free( $code ) : bool {
 		return isset( $this->_plugins[ $code ] ) ? $this->_plugins[ $code ]['free'] : false;
 	}
 
-	public function is_pro( $code ) {
+	public function is_pro( $code ) : bool {
 		return isset( $this->_plugins[ $code ] ) ? $this->_plugins[ $code ]['pro'] : false;
 	}
 }
