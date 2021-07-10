@@ -4,6 +4,7 @@ namespace Dev4Press\Plugin\DemoPress\Generator;
 
 use Dev4Press\v35\Core\Options\Element as EL;
 use Dev4Press\v35\Core\Options\Type;
+use function Dev4Press\v35\Functions\sanitize_ids_list;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,7 +28,7 @@ class bbPress extends Content {
 		return array( __( "If you choose to delete forums only, the remaining topics and replies will no longer be visible, because they are linked to forums. If you delete topics only, the remaining replies will not longer be visible, because they are linked to topics.", "demopress" ) );
 	}
 
-	public function get_list_of_types( $return = 'objects' ) {
+	public function get_list_of_types( $return = 'objects' ) : array {
 		$post_types = demopress_get_bbpress_post_types();
 
 		return $return == 'keys' ? array_keys( $post_types ) : $post_types;
@@ -302,7 +303,7 @@ class bbPress extends Content {
 
 			$this->_list_forums = wp_list_pluck( $raw, 'ID' );
 		} else {
-			$this->_list_forums = d4p_clean_ids_list( $this->get_from_base( $type, 'forum', 'list' ) );
+			$this->_list_forums = sanitize_ids_list( $this->get_from_base( $type, 'forum', 'list' ) );
 		}
 	}
 

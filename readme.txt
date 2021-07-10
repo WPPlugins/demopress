@@ -2,7 +2,7 @@
 Contributors: GDragoN
 Donate link: https://plugins.dev4press.com/demopress/
 Tags: dev4press, demo data, dummy data, dummy content, lorem ipsum, generator, builder, random
-Stable tag: 1.2
+Stable tag: 1.3
 Requires at least: 5.1
 Tested up to: 5.8
 Requires PHP: 7.0
@@ -67,11 +67,20 @@ To get help with the plugin, you can use WordPress.org support forums, or you ca
 Open the WordPress 'Settings' menu, there you will find 'DemoPress' panel.
 
 == Changelog ==
+= 1.3 (2021.07.10) =
+* New: images placeholder generator: lighter and darker background color
+* Edit: changed default priority for the main registration entry point
+* Edit: various improvements to the base generators
+* Edit: improved method for assigning custom taxonomy terms
+* Fix: in some cases custom taxonomy terms not assigned
+* Fix: minor issue in the generator registration method
+* Fix: regression in the bbPress generator for topics
+
 = 1.2 (2021.07.08) =
 * Edit: comments: improved handling top level option with value 0
 * Edit: author caching method accepts the list of roles to cache
 * Edit: removed some unused files from the forms directory
-* Edit: Various PHP related improvements
+* Edit: various PHP related improvements
 * Edit: Dev4Press Library 3.5.3
 * Fix: bbpress: forum roles for authors not taken into account
 * Fix: query to get comments was not using approved flag value
