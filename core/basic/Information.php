@@ -11,9 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Information extends BaseInformation {
 	public $code = 'demopress';
 
-	public $version = '1.3.1';
-	public $build = 36;
-	public $updated = '2021.07.30';
+	public $version = '1.4';
+	public $build = 40;
+	public $updated = '2021.08.03';
 	public $status = 'stable';
 	public $edition = 'pro';
 	public $released = '2020.11.17';
